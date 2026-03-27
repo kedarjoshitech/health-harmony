@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Plus } from "lucide-react";
+
+const METRIC_TYPES = [
+  { value: "weight", label: "Weight", unit: "kg", icon: "⚖️" },
+  { value: "blood_sugar_fasting", label: "Blood Sugar (Fasting)", unit: "mg/dL", icon: "🩸" },
+  { value: "blood_sugar_pp", label: "Blood Sugar (Post-Meal)", unit: "mg/dL", icon: "🩸" },
+  { value: "blood_pressure_systolic", label: "Blood Pressure (Systolic)", unit: "mmHg", icon: "❤️" },
+  { value: "blood_pressure_diastolic", label: "Blood Pressure (Diastolic)", unit: "mmHg", icon: "❤️" },
+  { value: "mood", label: "Mood (1-10)", unit: "score", icon: "😊" },
+  { value: "energy", label: "Energy Level (1-10)", unit: "score", icon: "⚡" },
+  { value: "stress", label: "Stress Level (1-10)", unit: "score", icon: "🧠" },
+  { value: "sleep_hours", label: "Sleep Hours", unit: "hours", icon: "😴" },
+  { value: "water_intake", label: "Water Intake", unit: "liters", icon: "💧" },
+];
+
+interface MetricFormDialogProps {
+  onSubmit: (data: { metric_type: string; value: number; unit: string; notes: string }) => void;
+}
+
+const MetricFormDialog = ({ onSubmit }: MetricFormDialogProps) => {
+  const [open, setOpen] = useState(false);
+  const [metricType, setMetricType] = useState("");
+  const [value, setValue] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const selectedMetric = METRIC_TYPES.find((m) => m.value === metricType);
+
+  const handleSubmit = () => {
+    if (!metricType || !value) return;
+    onSubmit({
+      metric_type: metricType,
+      value: parseFloat(value),
+      unit: selectedMetric?.unit || "",
+      notes,
+    });
+    setMetricType("");
+    setValue("");
+    setNotes("");
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-2">
+          <Plus className="w-4 h-4" /> Log Metric
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Log Health Metric</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 pt-2">
+          <div className="space-y-2">
+            <Label>Metric Type</Label>
+            <Select value={metricType} onValueChange={setMetricType}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select metric..." />
+              </SelectTrigger>
+              <SelectContent>
+                {METRIC_TYPES.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {m.icon} {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {metricType && (
+            <div className="space-y-2">
+              <Label>Value ({selectedMetric?.unit})</Label>
+              <Input
+                type="number"
+                step="0.1"
+                placeholder={`Enter ${selectedMetric?.label}`}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label>Notes (optional)</Label>
+            <Textarea
+              placeholder="Any context..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          <Button onClick={handleSubmit} className="w-full" disabled={!metricType || !value}>
+            Save Reading
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export { METRIC_TYPES };
+export default MetricFormDialog;
