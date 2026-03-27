@@ -1,17 +1,223 @@
-import { HeartPulse } from "lucide-react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { format } from "date-fns";
+import { HeartPulse, Trash2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MetricFormDialog, { METRIC_TYPES } from "@/components/health/MetricFormDialog";
+import MetricChart from "@/components/health/MetricChart";
+import { motion, AnimatePresence } from "framer-motion";
 
-const HealthMetrics = () => (
-  <div className="space-y-6">
-    <div>
-      <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Health Metrics</h1>
-      <p className="text-muted-foreground mt-1">Weight, mood, blood sugar, energy & more</p>
+interface HealthMetric {
+  id: string;
+  metric_type: string;
+  value: number;
+  unit: string;
+  notes: string | null;
+  recorded_at: string;
+  source: string | null;
+}
+
+const CHART_CONFIGS: Record<string, { color: string; normalRange?: { min: number; max: number } }> = {
+  weight: { color: "hsl(var(--primary))" },
+  blood_sugar_fasting: { color: "#f59e0b", normalRange: { min: 70, max: 100 } },
+  blood_sugar_pp: { color: "#ef4444", normalRange: { min: 70, max: 140 } },
+  blood_pressure_systolic: { color: "#ec4899", normalRange: { min: 90, max: 120 } },
+  blood_pressure_diastolic: { color: "#8b5cf6", normalRange: { min: 60, max: 80 } },
+  mood: { color: "#10b981" },
+  energy: { color: "#f97316" },
+  stress: { color: "#ef4444" },
+  sleep_hours: { color: "#6366f1", normalRange: { min: 7, max: 9 } },
+  water_intake: { color: "#06b6d4", normalRange: { min: 2.5, max: 4 } },
+};
+
+const HealthMetrics = () => {
+  const { user } = useAuth();
+  const [metrics, setMetrics] = useState<HealthMetric[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchMetrics = async () => {
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("health_metrics")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("recorded_at", { ascending: false });
+    if (error) {
+      toast.error("Failed to load metrics");
+    } else {
+      setMetrics(data || []);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchMetrics();
+  }, [user]);
+
+  const handleLog = async (data: { metric_type: string; value: number; unit: string; notes: string }) => {
+    if (!user) return;
+    const { error } = await supabase.from("health_metrics").insert({
+      user_id: user.id,
+      metric_type: data.metric_type,
+      value: data.value,
+      unit: data.unit,
+      notes: data.notes || null,
+      source: "manual",
+    });
+    if (error) {
+      toast.error("Failed to save metric");
+    } else {
+      toast.success("Metric logged!");
+      fetchMetrics();
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("health_metrics").delete().eq("id", id);
+    if (error) {
+      toast.error("Failed to delete");
+    } else {
+      setMetrics((prev) => prev.filter((m) => m.id !== id));
+      toast.success("Deleted");
+    }
+  };
+
+  const groupedMetrics = METRIC_TYPES.reduce((acc, mt) => {
+    acc[mt.value] = metrics.filter((m) => m.metric_type === mt.value);
+    return acc;
+  }, {} as Record<string, HealthMetric[]>);
+
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const todayMetrics = metrics.filter((m) => m.recorded_at.startsWith(todayStr));
+
+  const recentMetrics = metrics.slice(0, 10);
+
+  const getMetricInfo = (type: string) => METRIC_TYPES.find((m) => m.value === type);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Health Metrics</h1>
+          <p className="text-muted-foreground mt-1">Track weight, blood sugar, BP, mood & more</p>
+        </div>
+        <MetricFormDialog onSubmit={handleLog} />
+      </div>
+
+      {/* Today's Summary */}
+      <Card className="bg-gradient-to-r from-primary/10 to-accent/10 border-primary/20">
+        <CardContent className="py-4">
+          <div className="flex items-center gap-3">
+            <HeartPulse className="w-8 h-8 text-primary" />
+            <div>
+              <p className="font-semibold text-foreground">Today's Readings</p>
+              <p className="text-sm text-muted-foreground">
+                {todayMetrics.length === 0
+                  ? "No metrics logged today — tap 'Log Metric' to start"
+                  : `${todayMetrics.length} reading${todayMetrics.length > 1 ? "s" : ""} logged`}
+              </p>
+            </div>
+          </div>
+          {todayMetrics.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {todayMetrics.map((m) => {
+                const info = getMetricInfo(m.metric_type);
+                return (
+                  <Badge key={m.id} variant="secondary" className="gap-1">
+                    {info?.icon} {info?.label}: {m.value} {m.unit}
+                  </Badge>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Tabs defaultValue="charts">
+        <TabsList>
+          <TabsTrigger value="charts">📊 Charts</TabsTrigger>
+          <TabsTrigger value="history">📋 History</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="charts" className="mt-4">
+          {loading ? (
+            <p className="text-muted-foreground text-center py-8">Loading...</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {METRIC_TYPES.map((mt) => {
+                const data = groupedMetrics[mt.value] || [];
+                const config = CHART_CONFIGS[mt.value];
+                return (
+                  <MetricChart
+                    key={mt.value}
+                    title={mt.label}
+                    icon={mt.icon}
+                    data={data}
+                    unit={mt.unit}
+                    color={config?.color || "hsl(var(--primary))"}
+                    normalRange={config?.normalRange}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="history" className="mt-4">
+          {recentMetrics.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center text-muted-foreground">
+                No readings yet. Log your first metric!
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-2">
+              <AnimatePresence>
+                {recentMetrics.map((m) => {
+                  const info = getMetricInfo(m.metric_type);
+                  return (
+                    <motion.div
+                      key={m.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -50 }}
+                    >
+                      <Card>
+                        <CardContent className="py-3 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <span className="text-xl">{info?.icon}</span>
+                            <div>
+                              <p className="font-medium text-sm">{info?.label}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {format(new Date(m.recorded_at), "MMM dd, yyyy · h:mm a")}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-bold text-foreground">
+                              {m.value} <span className="text-xs text-muted-foreground font-normal">{m.unit}</span>
+                            </span>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDelete(m.id)}>
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
-    <div className="bg-card shadow-card rounded-xl p-8 flex flex-col items-center justify-center min-h-[300px]">
-      <HeartPulse className="w-12 h-12 text-muted-foreground/40 mb-4" />
-      <p className="text-muted-foreground font-medium">No metrics logged yet</p>
-      <p className="text-sm text-muted-foreground/70">Health metrics will be built in Phase 2</p>
-    </div>
-  </div>
-);
+  );
+};
 
 export default HealthMetrics;
