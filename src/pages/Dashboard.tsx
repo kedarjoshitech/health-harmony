@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PushPermissionBanner } from "@/components/notifications/PushPermissionBanner";
 import { motion } from "framer-motion";
 import { Activity, Heart, Pill, Moon, Flame, TrendingUp, Droplets, Brain, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -165,6 +166,8 @@ const Dashboard = () => {
         </h1>
         <p className="text-muted-foreground mt-1">Here's your health overview for today</p>
       </div>
+
+      <PushPermissionBanner />
 
       {/* Quick Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

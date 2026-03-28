@@ -1,0 +1,97 @@
+import { useState, useEffect } from "react";
+import { Bell, BellOff, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+const VAPID_PUBLIC_KEY = "BMG4gRte4EciZBgQ2n2K6qoSQBhKg3g8dRFm0-qTq6bJHTVvGF6dx6oTws1YTcCNaY2Ep1MCvt2uLyvI-zvSi6A";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+}
+
+export function PushPermissionBanner() {
+  const { user } = useAuth();
+  const [permState, setPermState] = useState<NotificationPermission | "unsupported">("default");
+  const [dismissed, setDismissed] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      setPermState("unsupported");
+      return;
+    }
+    setPermState(Notification.permission);
+    if (localStorage.getItem("push-banner-dismissed") === "true") {
+      setDismissed(true);
+    }
+  }, []);
+
+  const subscribe = async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const permission = await Notification.requestPermission();
+      setPermState(permission);
+      if (permission !== "granted") {
+        toast.error("Notification permission denied");
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+
+      const subJson = subscription.toJSON();
+      const { error } = await supabase.from("push_subscriptions").upsert(
+        {
+          user_id: user.id,
+          endpoint: subJson.endpoint!,
+          p256dh: subJson.keys!.p256dh!,
+          auth: subJson.keys!.auth!,
+        },
+        { onConflict: "user_id,endpoint" }
+      );
+
+      if (error) throw error;
+      toast.success("Push notifications enabled! 🔔");
+      setDismissed(true);
+    } catch (e: any) {
+      console.error("Push subscription failed:", e);
+      toast.error("Failed to enable notifications");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const dismiss = () => {
+    setDismissed(true);
+    localStorage.setItem("push-banner-dismissed", "true");
+  };
+
+  if (dismissed || permState === "granted" || permState === "unsupported") return null;
+
+  return (
+    <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex items-center gap-3">
+      <Bell className="w-5 h-5 text-primary shrink-0" />
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">Enable push notifications</p>
+        <p className="text-xs text-muted-foreground">Get reminders for supplements & medications</p>
+      </div>
+      <Button size="sm" onClick={subscribe} disabled={loading}>
+        {loading ? "Enabling…" : "Enable"}
+      </Button>
+      <button onClick={dismiss} className="text-muted-foreground hover:text-foreground p-1">
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
