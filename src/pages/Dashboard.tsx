@@ -166,6 +166,8 @@ const Dashboard = () => {
         <p className="text-muted-foreground mt-1">Here's your health overview for today</p>
       </div>
 
+      <PushPermissionBanner />
+
       {/* Quick Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
