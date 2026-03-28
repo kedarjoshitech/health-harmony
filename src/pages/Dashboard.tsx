@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PushPermissionBanner } from "@/components/notifications/PushPermissionBanner";
 import { motion } from "framer-motion";
 import { Activity, Heart, Pill, Moon, Flame, TrendingUp, Droplets, Brain, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
