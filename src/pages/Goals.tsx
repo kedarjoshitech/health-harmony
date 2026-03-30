@@ -89,9 +89,14 @@ const Goals = () => {
           <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Goals & Motivation</h1>
           <p className="text-muted-foreground mt-1">Set targets, track progress, stay motivated</p>
         </div>
-        <Button onClick={() => { setEditingGoal(null); setFormOpen(true); }}>
-          <Plus className="w-4 h-4 mr-2" /> Add Goal
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="icon" onClick={handleRefreshProgress} disabled={refreshing} title="Refresh progress from data">
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+          </Button>
+          <Button onClick={() => { setEditingGoal(null); setFormOpen(true); }}>
+            <Plus className="w-4 h-4 mr-2" /> Add Goal
+          </Button>
+        </div>
       </div>
 
       {/* Summary */}
