@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Plus, Target, Loader2, Trophy } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Plus, Target, Loader2, Trophy, RefreshCw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { GoalFormDialog } from "@/components/goals/GoalFormDialog";
 import { GoalCard } from "@/components/goals/GoalCard";
+import { computeGoalProgress } from "@/lib/goalProgress";
 
 const Goals = () => {
   const { user } = useAuth();
@@ -16,19 +17,42 @@ const Goals = () => {
   const [editingGoal, setEditingGoal] = useState<any>(null);
   const [tab, setTab] = useState("active");
 
-  useEffect(() => {
-    if (user) fetchGoals();
-  }, [user]);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const fetchGoals = async () => {
+  const fetchGoals = useCallback(async () => {
     const { data, error } = await supabase
       .from("goals")
       .select("*")
       .eq("user_id", user!.id)
       .order("created_at", { ascending: false });
     if (error) { toast.error("Failed to load goals"); }
-    setGoals(data || []);
+    const goalsData = data || [];
+
+    // Auto-compute progress from real data
+    try {
+      const progressMap = await computeGoalProgress(goalsData, user!.id);
+      for (const g of goalsData) {
+        if (progressMap.has(g.id)) {
+          g.current_value = progressMap.get(g.id);
+        }
+      }
+    } catch (e) {
+      console.error("Progress calc error:", e);
+    }
+
+    setGoals(goalsData);
     setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    if (user) fetchGoals();
+  }, [user, fetchGoals]);
+
+  const handleRefreshProgress = async () => {
+    setRefreshing(true);
+    await fetchGoals();
+    toast.success("Progress updated from your latest data!");
+    setRefreshing(false);
   };
 
   const handleDelete = async (id: string) => {
@@ -65,9 +89,14 @@ const Goals = () => {
           <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Goals & Motivation</h1>
           <p className="text-muted-foreground mt-1">Set targets, track progress, stay motivated</p>
         </div>
-        <Button onClick={() => { setEditingGoal(null); setFormOpen(true); }}>
-          <Plus className="w-4 h-4 mr-2" /> Add Goal
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="icon" onClick={handleRefreshProgress} disabled={refreshing} title="Refresh progress from data">
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+          </Button>
+          <Button onClick={() => { setEditingGoal(null); setFormOpen(true); }}>
+            <Plus className="w-4 h-4 mr-2" /> Add Goal
+          </Button>
+        </div>
       </div>
 
       {/* Summary */}
