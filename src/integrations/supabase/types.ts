@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      goals: {
+        Row: {
+          category: string
+          created_at: string
+          current_value: number | null
+          description: string | null
+          direction: string
+          id: string
+          is_preset: boolean | null
+          metric_type: string | null
+          name: string
+          start_date: string
+          status: string
+          target_date: string | null
+          target_unit: string | null
+          target_value: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          current_value?: number | null
+          description?: string | null
+          direction?: string
+          id?: string
+          is_preset?: boolean | null
+          metric_type?: string | null
+          name: string
+          start_date?: string
+          status?: string
+          target_date?: string | null
+          target_unit?: string | null
+          target_value?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          current_value?: number | null
+          description?: string | null
+          direction?: string
+          id?: string
+          is_preset?: boolean | null
+          metric_type?: string | null
+          name?: string
+          start_date?: string
+          status?: string
+          target_date?: string | null
+          target_unit?: string | null
+          target_value?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       habit_logs: {
         Row: {
           count: number | null
