@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Plus, Target, Loader2, Trophy } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Plus, Target, Loader2, Trophy, RefreshCw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { GoalFormDialog } from "@/components/goals/GoalFormDialog";
 import { GoalCard } from "@/components/goals/GoalCard";
+import { computeGoalProgress } from "@/lib/goalProgress";
 
 const Goals = () => {
   const { user } = useAuth();
