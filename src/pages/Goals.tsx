@@ -17,19 +17,42 @@ const Goals = () => {
   const [editingGoal, setEditingGoal] = useState<any>(null);
   const [tab, setTab] = useState("active");
 
-  useEffect(() => {
-    if (user) fetchGoals();
-  }, [user]);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const fetchGoals = async () => {
+  const fetchGoals = useCallback(async () => {
     const { data, error } = await supabase
       .from("goals")
       .select("*")
       .eq("user_id", user!.id)
       .order("created_at", { ascending: false });
     if (error) { toast.error("Failed to load goals"); }
-    setGoals(data || []);
+    const goalsData = data || [];
+
+    // Auto-compute progress from real data
+    try {
+      const progressMap = await computeGoalProgress(goalsData, user!.id);
+      for (const g of goalsData) {
+        if (progressMap.has(g.id)) {
+          g.current_value = progressMap.get(g.id);
+        }
+      }
+    } catch (e) {
+      console.error("Progress calc error:", e);
+    }
+
+    setGoals(goalsData);
     setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    if (user) fetchGoals();
+  }, [user, fetchGoals]);
+
+  const handleRefreshProgress = async () => {
+    setRefreshing(true);
+    await fetchGoals();
+    toast.success("Progress updated from your latest data!");
+    setRefreshing(false);
   };
 
   const handleDelete = async (id: string) => {
