@@ -295,6 +295,11 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Achievements & Badges */}
+      <motion.div {...anim(7)}>
+        <AchievementsBadges />
+      </motion.div>
     </div>
   );
 };
