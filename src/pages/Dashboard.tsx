@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, subDays, isToday } from "date-fns";
 import { Link } from "react-router-dom";
+import { AchievementsBadges } from "@/components/dashboard/AchievementsBadges";
 
 interface HabitWithLogs {
   id: string;
@@ -293,6 +294,11 @@ const Dashboard = () => {
             )}
           </CardContent>
         </Card>
+      </motion.div>
+
+      {/* Achievements & Badges */}
+      <motion.div {...anim(7)}>
+        <AchievementsBadges />
       </motion.div>
     </div>
   );
