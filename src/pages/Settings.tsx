@@ -1,15 +1,13 @@
 import { useState, useEffect } from "react";
-import { Settings as SettingsIcon, User, Ruler, Weight, Heart, Apple, LogOut, Save, Loader2 } from "lucide-react";
+import { Heart, Apple, LogOut, Save, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
+import { AccountCard } from "@/components/settings/AccountCard";
+import { BodyMetricsCard } from "@/components/settings/BodyMetricsCard";
+import { BadgeSelector } from "@/components/settings/BadgeSelector";
+import { AppPreferencesCard } from "@/components/settings/AppPreferencesCard";
 
 const HEALTH_CONDITIONS = [
   "Diabetes", "Hypertension", "Heart Disease", "Asthma", "Thyroid",
@@ -36,6 +34,9 @@ const SettingsPage = () => {
   const [weightKg, setWeightKg] = useState("");
   const [healthConditions, setHealthConditions] = useState<string[]>([]);
   const [dietaryGoals, setDietaryGoals] = useState<string[]>([]);
+  const [pushEnabled, setPushEnabled] = useState(true);
+  const [escalationEnabled, setEscalationEnabled] = useState(true);
+  const [timezone, setTimezone] = useState("Asia/Kolkata");
 
   useEffect(() => {
     if (user) fetchProfile();
@@ -58,8 +59,9 @@ const SettingsPage = () => {
         setWeightKg(data.weight_kg?.toString() || "");
         setHealthConditions(data.health_conditions || []);
         setDietaryGoals(data.dietary_goals || []);
+        setTimezone(data.timezone || "Asia/Kolkata");
       }
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to load profile");
     } finally {
       setLoading(false);
@@ -83,12 +85,13 @@ const SettingsPage = () => {
           weight_kg: weightKg ? parseFloat(weightKg) : null,
           health_conditions: healthConditions,
           dietary_goals: dietaryGoals,
+          timezone,
         })
         .eq("user_id", user!.id);
 
       if (error) throw error;
       toast.success("Profile updated successfully!");
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to save profile");
     } finally {
       setSaving(false);
@@ -114,109 +117,42 @@ const SettingsPage = () => {
         <p className="text-muted-foreground mt-1">Manage your profile and preferences</p>
       </div>
 
-      {/* Account Info */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <User className="w-5 h-5 text-primary" /> Account
-          </CardTitle>
-          <CardDescription>Your email: {user?.email}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="displayName">Display Name</Label>
-            <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="age">Age</Label>
-              <Input id="age" type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 28" min={1} max={120} />
-            </div>
-            <div className="space-y-2">
-              <Label>Gender</Label>
-              <Select value={gender} onValueChange={setGender}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="male">Male</SelectItem>
-                  <SelectItem value="female">Female</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <AccountCard
+        email={user?.email || ""}
+        displayName={displayName} setDisplayName={setDisplayName}
+        age={age} setAge={setAge}
+        gender={gender} setGender={setGender}
+      />
 
-      {/* Body Metrics */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Ruler className="w-5 h-5 text-primary" /> Body Metrics
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="height">Height (cm)</Label>
-              <Input id="height" type="number" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} placeholder="e.g. 175" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="weight">Weight (kg)</Label>
-              <Input id="weight" type="number" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} placeholder="e.g. 70" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <BodyMetricsCard
+        heightCm={heightCm} setHeightCm={setHeightCm}
+        weightKg={weightKg} setWeightKg={setWeightKg}
+      />
 
-      {/* Health Conditions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Heart className="w-5 h-5 text-primary" /> Health Conditions
-          </CardTitle>
-          <CardDescription>Select any that apply</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {HEALTH_CONDITIONS.map((c) => (
-              <Badge
-                key={c}
-                variant={healthConditions.includes(c) ? "default" : "outline"}
-                className="cursor-pointer transition-colors"
-                onClick={() => toggleItem(c, healthConditions, setHealthConditions)}
-              >
-                {c}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <BadgeSelector
+        title="Health Conditions"
+        description="Select any that apply"
+        icon={Heart}
+        items={HEALTH_CONDITIONS}
+        selected={healthConditions}
+        onToggle={(item) => toggleItem(item, healthConditions, setHealthConditions)}
+      />
 
-      {/* Dietary Goals */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Apple className="w-5 h-5 text-primary" /> Dietary Goals
-          </CardTitle>
-          <CardDescription>What are you working towards?</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {DIETARY_GOALS.map((g) => (
-              <Badge
-                key={g}
-                variant={dietaryGoals.includes(g) ? "default" : "outline"}
-                className="cursor-pointer transition-colors"
-                onClick={() => toggleItem(g, dietaryGoals, setDietaryGoals)}
-              >
-                {g}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <BadgeSelector
+        title="Dietary Goals"
+        description="What are you working towards?"
+        icon={Apple}
+        items={DIETARY_GOALS}
+        selected={dietaryGoals}
+        onToggle={(item) => toggleItem(item, dietaryGoals, setDietaryGoals)}
+      />
 
-      {/* Actions */}
+      <AppPreferencesCard
+        pushEnabled={pushEnabled} setPushEnabled={setPushEnabled}
+        escalationEnabled={escalationEnabled} setEscalationEnabled={setEscalationEnabled}
+        timezone={timezone} setTimezone={setTimezone}
+      />
+
       <div className="flex flex-col sm:flex-row gap-3">
         <Button onClick={handleSave} disabled={saving} className="flex-1">
           {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
