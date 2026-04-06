@@ -1,4 +1,5 @@
-import { Bell, Globe, Shield } from "lucide-react";
+import { Bell, Globe, Moon, Shield, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -30,42 +31,65 @@ export const AppPreferencesCard = ({
   pushEnabled, setPushEnabled,
   escalationEnabled, setEscalationEnabled,
   timezone, setTimezone,
-}: AppPreferencesCardProps) => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2 text-lg">
-        <Shield className="w-5 h-5 text-primary" /> App Preferences
-      </CardTitle>
-      <CardDescription>Customize notifications and app behavior</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="space-y-0.5">
-          <Label className="flex items-center gap-2"><Bell className="w-4 h-4" /> Push Notifications</Label>
-          <p className="text-xs text-muted-foreground">Get reminders for habits & supplements</p>
-        </div>
-        <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
-      </div>
+}: AppPreferencesCardProps) => {
+  const { theme, setTheme } = useTheme();
+  const isDark = theme === "dark";
 
-      <div className="flex items-center justify-between">
-        <div className="space-y-0.5">
-          <Label className="flex items-center gap-2"><Bell className="w-4 h-4 text-destructive" /> K-Glim Escalation</Label>
-          <p className="text-xs text-muted-foreground">Critical medication reminders at 9:30, 9:45, 10:00 PM</p>
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Shield className="w-5 h-5 text-primary" /> App Preferences
+        </CardTitle>
+        <CardDescription>Customize notifications and app behavior</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {/* Dark Mode */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label className="flex items-center gap-2">
+              {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              Dark Mode
+            </Label>
+            <p className="text-xs text-muted-foreground">Switch between light and dark theme</p>
+          </div>
+          <Switch
+            checked={isDark}
+            onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+          />
         </div>
-        <Switch checked={escalationEnabled} onCheckedChange={setEscalationEnabled} />
-      </div>
 
-      <div className="space-y-2">
-        <Label className="flex items-center gap-2"><Globe className="w-4 h-4" /> Timezone</Label>
-        <Select value={timezone} onValueChange={setTimezone}>
-          <SelectTrigger><SelectValue placeholder="Select timezone" /></SelectTrigger>
-          <SelectContent>
-            {TIMEZONES.map((tz) => (
-              <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    </CardContent>
-  </Card>
-);
+        {/* Push Notifications */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label className="flex items-center gap-2"><Bell className="w-4 h-4" /> Push Notifications</Label>
+            <p className="text-xs text-muted-foreground">Get reminders for habits & supplements</p>
+          </div>
+          <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
+        </div>
+
+        {/* K-Glim Escalation */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label className="flex items-center gap-2"><Bell className="w-4 h-4 text-destructive" /> K-Glim Escalation</Label>
+            <p className="text-xs text-muted-foreground">Critical medication reminders at 9:30, 9:45, 10:00 PM</p>
+          </div>
+          <Switch checked={escalationEnabled} onCheckedChange={setEscalationEnabled} />
+        </div>
+
+        {/* Timezone */}
+        <div className="space-y-2">
+          <Label className="flex items-center gap-2"><Globe className="w-4 h-4" /> Timezone</Label>
+          <Select value={timezone} onValueChange={setTimezone}>
+            <SelectTrigger><SelectValue placeholder="Select timezone" /></SelectTrigger>
+            <SelectContent>
+              {TIMEZONES.map((tz) => (
+                <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
