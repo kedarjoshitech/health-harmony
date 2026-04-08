@@ -151,6 +151,25 @@ const Reports = () => {
         <p className="text-muted-foreground mt-1">Track your health journey over time</p>
       </div>
 
+      {!loading && dailyData.length > 0 && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportCsv(dailyData, metricSeries, period)}
+          >
+            <Download className="w-4 h-4 mr-1" /> CSV
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportPdf(dailyData, metricSeries, period, avgHabitRate, avgSuppRate, perfectDays)}
+          >
+            <FileText className="w-4 h-4 mr-1" /> PDF
+          </Button>
+        </div>
+      )}
+
       <Tabs value={period} onValueChange={(v) => setPeriod(v as Period)}>
         <TabsList>
           <TabsTrigger value="week">Last 7 Days</TabsTrigger>
