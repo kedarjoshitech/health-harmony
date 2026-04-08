@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { BarChart3, TrendingUp, Calendar, Pill, Activity, Heart } from "lucide-react";
+import { BarChart3, TrendingUp, Calendar, Pill, Activity, Heart, Download, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { exportCsv, exportPdf } from "@/lib/exportReports";
 import {
   ChartContainer,
   ChartTooltip,
@@ -148,6 +150,25 @@ const Reports = () => {
         <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">Reports & Analytics</h1>
         <p className="text-muted-foreground mt-1">Track your health journey over time</p>
       </div>
+
+      {!loading && dailyData.length > 0 && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportCsv(dailyData, metricSeries, period)}
+          >
+            <Download className="w-4 h-4 mr-1" /> CSV
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportPdf(dailyData, metricSeries, period, avgHabitRate, avgSuppRate, perfectDays)}
+          >
+            <FileText className="w-4 h-4 mr-1" /> PDF
+          </Button>
+        </div>
+      )}
 
       <Tabs value={period} onValueChange={(v) => setPeriod(v as Period)}>
         <TabsList>
