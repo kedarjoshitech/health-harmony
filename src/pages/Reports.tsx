@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { BarChart3, TrendingUp, Calendar, Pill, Activity, Heart } from "lucide-react";
+import { BarChart3, TrendingUp, Calendar, Pill, Activity, Heart, Download, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { exportCsv, exportPdf } from "@/lib/exportReports";
 import {
   ChartContainer,
   ChartTooltip,
