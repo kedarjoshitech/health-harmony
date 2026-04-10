@@ -441,6 +441,66 @@ export type Database = {
         }
         Relationships: []
       }
+      water_logs: {
+        Row: {
+          amount_ml: number
+          created_at: string
+          id: string
+          logged_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_ml: number
+          created_at?: string
+          id?: string
+          logged_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_ml?: number
+          created_at?: string
+          id?: string
+          logged_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      water_settings: {
+        Row: {
+          created_at: string
+          daily_goal_ml: number
+          id: string
+          reminder_end_time: string
+          reminder_interval_minutes: number
+          reminder_start_time: string
+          reminders_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          daily_goal_ml?: number
+          id?: string
+          reminder_end_time?: string
+          reminder_interval_minutes?: number
+          reminder_start_time?: string
+          reminders_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          daily_goal_ml?: number
+          id?: string
+          reminder_end_time?: string
+          reminder_interval_minutes?: number
+          reminder_start_time?: string
+          reminders_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
