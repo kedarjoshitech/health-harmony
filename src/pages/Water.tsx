@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { WaterBottle } from "@/components/water/WaterBottle";
 import { ConfettiBurst } from "@/components/water/ConfettiBurst";
 import { WaterSettingsDialog } from "@/components/water/WaterSettingsDialog";
-import { getRandomQuote, getLevel, getNextLevel } from "@/lib/waterGamification";
+import { getRandomQuote, getLevel, getNextLevel, waterLevels } from "@/lib/waterGamification";
 import { motion, AnimatePresence } from "framer-motion";
 import { Droplets, Flame, Trophy, Plus, Minus, Clock } from "lucide-react";
 import { toast } from "sonner";
