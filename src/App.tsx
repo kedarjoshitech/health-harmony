@@ -16,6 +16,7 @@ import Goals from "./pages/Goals";
 import Reports from "./pages/Reports";
 import Documents from "./pages/Documents";
 import Water from "./pages/Water";
+import Gym from "./pages/Gym";
 import SettingsPage from "./pages/Settings";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -56,6 +57,7 @@ const App = () => (
                       <Route path="/reports" element={<Reports />} />
                       <Route path="/documents" element={<Documents />} />
                       <Route path="/water" element={<Water />} />
+                      <Route path="/gym" element={<Gym />} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>
