@@ -53,6 +53,42 @@ export type Database = {
         }
         Relationships: []
       }
+      exercises: {
+        Row: {
+          created_at: string
+          equipment: string | null
+          id: string
+          is_preset: boolean
+          muscle_group: string
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          equipment?: string | null
+          id?: string
+          is_preset?: boolean
+          muscle_group?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          equipment?: string | null
+          id?: string
+          is_preset?: boolean
+          muscle_group?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           category: string
@@ -228,6 +264,60 @@ export type Database = {
           value?: number
         }
         Relationships: []
+      }
+      personal_records: {
+        Row: {
+          achieved_at: string
+          created_at: string
+          exercise_id: string
+          id: string
+          record_type: string
+          reps: number | null
+          set_id: string | null
+          user_id: string
+          value: number
+          weight_kg: number | null
+        }
+        Insert: {
+          achieved_at?: string
+          created_at?: string
+          exercise_id: string
+          id?: string
+          record_type: string
+          reps?: number | null
+          set_id?: string | null
+          user_id: string
+          value: number
+          weight_kg?: number | null
+        }
+        Update: {
+          achieved_at?: string
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          record_type?: string
+          reps?: number | null
+          set_id?: string | null
+          user_id?: string
+          value?: number
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_records_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "personal_records_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "workout_sets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -496,6 +586,191 @@ export type Database = {
           reminder_interval_minutes?: number
           reminder_start_time?: string
           reminders_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_sessions: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          ended_at: string | null
+          id: string
+          name: string
+          notes: string | null
+          started_at: string
+          template_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          ended_at?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          started_at?: string
+          template_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          ended_at?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          started_at?: string
+          template_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sessions_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_sets: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          id: string
+          is_warmup: boolean
+          logged_at: string
+          notes: string | null
+          reps: number
+          rpe: number | null
+          session_id: string
+          set_number: number
+          user_id: string
+          weight_kg: number
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          id?: string
+          is_warmup?: boolean
+          logged_at?: string
+          notes?: string | null
+          reps?: number
+          rpe?: number | null
+          session_id: string
+          set_number?: number
+          user_id: string
+          weight_kg?: number
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          is_warmup?: boolean
+          logged_at?: string
+          notes?: string | null
+          reps?: number
+          rpe?: number | null
+          session_id?: string
+          set_number?: number
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sets_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_sets_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workout_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_template_exercises: {
+        Row: {
+          created_at: string
+          display_order: number
+          exercise_id: string
+          id: string
+          rest_seconds: number
+          target_reps: number
+          target_sets: number
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          exercise_id: string
+          id?: string
+          rest_seconds?: number
+          target_reps?: number
+          target_sets?: number
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          exercise_id?: string
+          id?: string
+          rest_seconds?: number
+          target_reps?: number
+          target_sets?: number
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_template_exercises_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_template_exercises_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          split_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          split_type?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          split_type?: string
           updated_at?: string
           user_id?: string
         }
