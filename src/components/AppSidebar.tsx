@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, ListChecks, Pill, HeartPulse, Watch, 
-  Target, BarChart3, FileText, Settings, Heart, Droplets
+  Target, BarChart3, FileText, Settings, Heart, Droplets, Dumbbell
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
