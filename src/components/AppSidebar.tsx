@@ -25,6 +25,7 @@ const mainNav = [
   { title: "Health Metrics", url: "/health-metrics", icon: HeartPulse },
   { title: "Fitbit", url: "/fitbit", icon: Watch },
   { title: "Water", url: "/water", icon: Droplets },
+  { title: "Gym", url: "/gym", icon: Dumbbell },
 ];
 
 const secondaryNav = [
