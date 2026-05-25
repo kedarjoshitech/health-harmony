@@ -9,6 +9,7 @@ import { BodyMetricsCard } from "@/components/settings/BodyMetricsCard";
 import { BadgeSelector } from "@/components/settings/BadgeSelector";
 import { AppPreferencesCard } from "@/components/settings/AppPreferencesCard";
 import { BackupCard } from "@/components/settings/BackupCard";
+import { RestoreCard } from "@/components/settings/RestoreCard";
 
 const HEALTH_CONDITIONS = [
   "Diabetes", "Hypertension", "Heart Disease", "Asthma", "Thyroid",
@@ -155,6 +156,7 @@ const SettingsPage = () => {
       />
 
       <BackupCard />
+      <RestoreCard />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <Button onClick={handleSave} disabled={saving} className="flex-1">
