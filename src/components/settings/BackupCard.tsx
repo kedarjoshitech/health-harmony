@@ -1,23 +1,43 @@
-import { useState } from "react";
-import { Download, Database, Loader2, CheckCircle2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Download, Database, Loader2, CheckCircle2, CalendarClock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { buildFullBackup, downloadBackup } from "@/lib/fullBackup";
+import {
+  getAutoBackupEnabled,
+  setAutoBackupEnabled,
+  getLastAutoBackupMonth,
+} from "@/lib/autoBackup";
 import { toast } from "sonner";
 
 export const BackupCard = () => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [lastCounts, setLastCounts] = useState<Record<string, number> | null>(null);
+  const [autoOn, setAutoOn] = useState(true);
+  const [lastMonth, setLastMonth] = useState<string | null>(null);
 
-  const handleBackup = async () => {
+  useEffect(() => {
+    setAutoOn(getAutoBackupEnabled());
+    setLastMonth(getLastAutoBackupMonth());
+  }, []);
+
+  const handleBackup = async (markMonthly = false) => {
     if (!user) return;
     setBusy(true);
     try {
       const backup = await buildFullBackup(user.id);
       downloadBackup(backup);
       setLastCounts(backup.counts);
+      if (markMonthly) {
+        const d = new Date();
+        const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        localStorage.setItem("health_last_auto_backup", m);
+        setLastMonth(m);
+      }
       const total = Object.values(backup.counts).reduce((s, n) => s + n, 0);
       toast.success(`Backup ready — ${total} records exported`);
     } catch (e) {
@@ -26,6 +46,12 @@ export const BackupCard = () => {
     } finally {
       setBusy(false);
     }
+  };
+
+  const toggleAuto = (v: boolean) => {
+    setAutoOn(v);
+    setAutoBackupEnabled(v);
+    toast.success(v ? "Monthly backup reminders on" : "Monthly backup reminders off");
   };
 
   return (
@@ -47,11 +73,24 @@ export const BackupCard = () => {
           <p>✓ Document metadata</p>
         </div>
 
-        <Button onClick={handleBackup} disabled={busy} className="w-full">
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
+          <div className="space-y-0.5">
+            <Label htmlFor="auto-backup" className="flex items-center gap-2 text-sm font-medium">
+              <CalendarClock className="w-4 h-4 text-primary" /> Monthly auto-backup reminder
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Prompts you once each calendar month to save a backup.
+              {lastMonth && <> Last saved: <span className="font-mono">{lastMonth}</span></>}
+            </p>
+          </div>
+          <Switch id="auto-backup" checked={autoOn} onCheckedChange={toggleAuto} />
+        </div>
+
+        <Button onClick={() => handleBackup(true)} disabled={busy} className="w-full">
           {busy ? (
             <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Exporting…</>
           ) : (
-            <><Download className="w-4 h-4 mr-2" /> Download Full Backup</>
+            <><Download className="w-4 h-4 mr-2" /> Download Full Backup Now</>
           )}
         </Button>
 

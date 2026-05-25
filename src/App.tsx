@@ -23,6 +23,7 @@ import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import { MonthlyBackupReminder } from "@/components/MonthlyBackupReminder";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <MonthlyBackupReminder />
           <Routes>
             {/* Public auth routes */}
             <Route path="/login" element={<Login />} />
