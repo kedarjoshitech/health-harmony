@@ -8,6 +8,7 @@ import { AccountCard } from "@/components/settings/AccountCard";
 import { BodyMetricsCard } from "@/components/settings/BodyMetricsCard";
 import { BadgeSelector } from "@/components/settings/BadgeSelector";
 import { AppPreferencesCard } from "@/components/settings/AppPreferencesCard";
+import { BackupCard } from "@/components/settings/BackupCard";
 
 const HEALTH_CONDITIONS = [
   "Diabetes", "Hypertension", "Heart Disease", "Asthma", "Thyroid",
@@ -152,6 +153,8 @@ const SettingsPage = () => {
         escalationEnabled={escalationEnabled} setEscalationEnabled={setEscalationEnabled}
         timezone={timezone} setTimezone={setTimezone}
       />
+
+      <BackupCard />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <Button onClick={handleSave} disabled={saving} className="flex-1">
