@@ -89,6 +89,99 @@ export type Database = {
         }
         Relationships: []
       }
+      food_items: {
+        Row: {
+          category: string
+          created_at: string
+          default_serving: string | null
+          id: string
+          is_preset: boolean
+          name: string
+          notes: string | null
+          updated_at: string
+          user_id: string
+          veg_type: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          default_serving?: string | null
+          id?: string
+          is_preset?: boolean
+          name: string
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+          veg_type?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          default_serving?: string | null
+          id?: string
+          is_preset?: boolean
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+          veg_type?: string
+        }
+        Relationships: []
+      }
+      food_logs: {
+        Row: {
+          calories: number | null
+          consumed_at: string
+          created_at: string
+          food_item_id: string | null
+          food_name: string
+          id: string
+          meal_type: string
+          notes: string | null
+          protein_g: number | null
+          quantity: string | null
+          restaurant_name: string | null
+          source: string
+          updated_at: string
+          user_id: string
+          veg_type: string
+        }
+        Insert: {
+          calories?: number | null
+          consumed_at?: string
+          created_at?: string
+          food_item_id?: string | null
+          food_name: string
+          id?: string
+          meal_type?: string
+          notes?: string | null
+          protein_g?: number | null
+          quantity?: string | null
+          restaurant_name?: string | null
+          source?: string
+          updated_at?: string
+          user_id: string
+          veg_type?: string
+        }
+        Update: {
+          calories?: number | null
+          consumed_at?: string
+          created_at?: string
+          food_item_id?: string | null
+          food_name?: string
+          id?: string
+          meal_type?: string
+          notes?: string | null
+          protein_g?: number | null
+          quantity?: string | null
+          restaurant_name?: string | null
+          source?: string
+          updated_at?: string
+          user_id?: string
+          veg_type?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           category: string
