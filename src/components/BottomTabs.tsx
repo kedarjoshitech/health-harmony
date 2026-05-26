@@ -1,14 +1,14 @@
 import { useLocation } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
 import { 
-  LayoutDashboard, ListChecks, Pill, Droplets, Dumbbell, Settings 
+  LayoutDashboard, ListChecks, Utensils, Droplets, Pill, Settings 
 } from "lucide-react";
 
 const tabs = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Habits", url: "/habits", icon: ListChecks },
+  { title: "Food", url: "/food", icon: Utensils },
   { title: "Water", url: "/water", icon: Droplets },
-  { title: "Gym", url: "/gym", icon: Dumbbell },
   { title: "Supplements", url: "/supplements", icon: Pill },
   { title: "Settings", url: "/settings", icon: Settings },
 ];

@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { exportCsv, exportPdf } from "@/lib/exportReports";
+import { downloadNutritionCsv, downloadNutritionPdf } from "@/lib/exportNutrition";
+import { Utensils } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -152,21 +154,39 @@ const Reports = () => {
       </div>
 
       {!loading && dailyData.length > 0 && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => exportCsv(dailyData, metricSeries, period)}
           >
-            <Download className="w-4 h-4 mr-1" /> CSV
+            <Download className="w-4 h-4 mr-1" /> Habits CSV
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => exportPdf(dailyData, metricSeries, period, avgHabitRate, avgSuppRate, perfectDays)}
           >
-            <FileText className="w-4 h-4 mr-1" /> PDF
+            <FileText className="w-4 h-4 mr-1" /> Habits PDF
           </Button>
+          {user && (
+            <>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => downloadNutritionCsv({ userId: user.id, days: period === "week" ? 7 : 30 })}
+              >
+                <Utensils className="w-4 h-4 mr-1" /> Nutrition CSV
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => downloadNutritionPdf({ userId: user.id, days: period === "week" ? 7 : 30 })}
+              >
+                <Utensils className="w-4 h-4 mr-1" /> Nutrition PDF
+              </Button>
+            </>
+          )}
         </div>
       )}
 
