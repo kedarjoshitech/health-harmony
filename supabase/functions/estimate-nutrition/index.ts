@@ -1,0 +1,102 @@
+// Estimates calories and protein for a food entry using Lovable AI Gateway.
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { food_name, quantity, source, veg_type, meal_type } = await req.json();
+    if (!food_name) {
+      return new Response(JSON.stringify({ error: "food_name required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: "AI not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const sourceHint =
+      source === "home"
+        ? "home-cooked Indian portion, moderate oil"
+        : source === "parcel"
+        ? "Indian restaurant takeaway/parcel — usually more oil, ghee, and slightly larger servings"
+        : source === "dine_in"
+        ? "Indian restaurant dine-in — richer, more oil/ghee, larger servings"
+        : "typical Indian portion";
+
+    const prompt = `Estimate nutrition for this Indian meal entry. Reply with strict JSON only.
+
+Food: ${food_name}
+Quantity / serving: ${quantity || "1 standard serving"}
+Veg/Non-veg: ${veg_type || "veg"}
+Meal type: ${meal_type || "adhoc"}
+Context: ${sourceHint}
+
+Return JSON: {"calories": <integer kcal>, "protein_g": <number grams, 1 decimal>, "confidence": "low"|"medium"|"high", "note": "<short reasoning, <=80 chars>"}`;
+
+    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a nutrition estimator for Indian food. Be realistic, account for oil/ghee usage. Output strict JSON only, no markdown.",
+          },
+          { role: "user", content: prompt },
+        ],
+      }),
+    });
+
+    if (!resp.ok) {
+      const t = await resp.text();
+      return new Response(JSON.stringify({ error: "AI error", detail: t }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const data = await resp.json();
+    const raw: string = data?.choices?.[0]?.message?.content ?? "";
+    const cleaned = raw.replace(/```json|```/g, "").trim();
+    let parsed: { calories?: number; protein_g?: number; confidence?: string; note?: string } = {};
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) parsed = JSON.parse(m[0]);
+    }
+
+    return new Response(
+      JSON.stringify({
+        calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+        protein_g: Math.max(0, Math.round((Number(parsed.protein_g) || 0) * 10) / 10),
+        confidence: parsed.confidence || "medium",
+        note: parsed.note || "",
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
