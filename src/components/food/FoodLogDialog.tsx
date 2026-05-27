@@ -162,6 +162,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
       veg_type: vegType,
       consumed_at: consumed.toISOString(),
       notes: notes || null,
+      calories: calories ? Number(calories) : null,
+      protein_g: proteinG ? Number(proteinG) : null,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
