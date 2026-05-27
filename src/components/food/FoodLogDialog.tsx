@@ -120,6 +120,35 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     return data.id;
   }
 
+  async function estimate() {
+    const name = tab === "pick" ? picked?.name : customName.trim();
+    if (!name) { toast.error("Pick or enter a food first"); return; }
+    setEstimating(true);
+    setEstimateNote("");
+    try {
+      const { data, error } = await supabase.functions.invoke("estimate-nutrition", {
+        body: {
+          food_name: name,
+          quantity: quantity || "1 standard serving",
+          source,
+          veg_type: vegType,
+          meal_type: mealType,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setCalories(String(data.calories ?? ""));
+      setProteinG(String(data.protein_g ?? ""));
+      setEstimateNote(`AI estimate (${data.confidence || "medium"}): ${data.note || ""}`);
+      toast.success("Estimated — review and edit if needed");
+    } catch (e: any) {
+      toast.error(e?.message || "Estimate failed");
+    } finally {
+      setEstimating(false);
+    }
+  }
+
+
   async function save() {
     if (!user) return;
     let foodName = "";
