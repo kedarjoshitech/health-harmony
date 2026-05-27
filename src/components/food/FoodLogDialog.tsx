@@ -143,6 +143,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
       if (data?.error) throw new Error(data.error);
       setCalories(String(data.calories ?? ""));
       setProteinG(String(data.protein_g ?? ""));
+      setCarbsG(String(data.carbs_g ?? ""));
+      setFatsG(String(data.fats_g ?? ""));
       setEstimateNote(`AI estimate (${data.confidence || "medium"}): ${data.note || ""}`);
       toast.success("Estimated — review and edit if needed");
     } catch (e: any) {
