@@ -68,6 +68,9 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     setCustomName("");
     setQuantity("");
     setNotes("");
+    setCalories("");
+    setProteinG("");
+    setEstimateNote("");
     loadItems();
   }, [open, defaultMealType]);
 
