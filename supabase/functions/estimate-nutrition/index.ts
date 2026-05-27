@@ -44,7 +44,7 @@ Veg/Non-veg: ${veg_type || "veg"}
 Meal type: ${meal_type || "adhoc"}
 Context: ${sourceHint}
 
-Return JSON: {"calories": <integer kcal>, "protein_g": <number grams, 1 decimal>, "confidence": "low"|"medium"|"high", "note": "<short reasoning, <=80 chars>"}`;
+Return JSON: {"calories": <integer kcal>, "protein_g": <number, 1 decimal>, "carbs_g": <number, 1 decimal>, "fats_g": <number, 1 decimal>, "confidence": "low"|"medium"|"high", "note": "<short reasoning, <=80 chars>"}`;
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
