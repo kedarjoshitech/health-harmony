@@ -98,6 +98,10 @@ const Food = () => {
         ))}
       </div>
 
+      <QuickAddFoods onChanged={load} />
+
+      <NutritionCharts />
+
       <Tabs defaultValue="today">
         <TabsList>
           <TabsTrigger value="today">Today's Log</TabsTrigger>
