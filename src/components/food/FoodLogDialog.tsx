@@ -22,7 +22,7 @@ import {
   type VegType,
   type FoodSource,
 } from "@/lib/foodPresets";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, Sparkles } from "lucide-react";
 
 interface FoodItemRow {
   id: string;
@@ -55,6 +55,10 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
   const [time, setTime] = useState(format(new Date(), "HH:mm"));
   const [saving, setSaving] = useState(false);
   const [picked, setPicked] = useState<{ id: string | null; name: string } | null>(null);
+  const [calories, setCalories] = useState<string>("");
+  const [proteinG, setProteinG] = useState<string>("");
+  const [estimating, setEstimating] = useState(false);
+  const [estimateNote, setEstimateNote] = useState<string>("");
 
   useEffect(() => {
     if (!open) return;
@@ -64,6 +68,9 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     setCustomName("");
     setQuantity("");
     setNotes("");
+    setCalories("");
+    setProteinG("");
+    setEstimateNote("");
     loadItems();
   }, [open, defaultMealType]);
 
@@ -113,10 +120,41 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     return data.id;
   }
 
+  async function estimate() {
+    const name = tab === "pick" ? picked?.name : customName.trim();
+    if (!name) { toast.error("Pick or enter a food first"); return; }
+    setEstimating(true);
+    setEstimateNote("");
+    try {
+      const { data, error } = await supabase.functions.invoke("estimate-nutrition", {
+        body: {
+          food_name: name,
+          quantity: quantity || "1 standard serving",
+          source,
+          veg_type: vegType,
+          meal_type: mealType,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setCalories(String(data.calories ?? ""));
+      setProteinG(String(data.protein_g ?? ""));
+      setEstimateNote(`AI estimate (${data.confidence || "medium"}): ${data.note || ""}`);
+      toast.success("Estimated — review and edit if needed");
+    } catch (e: any) {
+      toast.error(e?.message || "Estimate failed");
+    } finally {
+      setEstimating(false);
+    }
+  }
+
+
   async function save() {
     if (!user) return;
     let foodName = "";
     let foodItemId: string | null = null;
+
+
 
     if (tab === "pick") {
       if (!picked) { toast.error("Select a food first"); return; }
@@ -155,6 +193,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
       veg_type: vegType,
       consumed_at: consumed.toISOString(),
       notes: notes || null,
+      calories: calories ? Number(calories) : null,
+      protein_g: proteinG ? Number(proteinG) : null,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
@@ -268,6 +308,27 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
             <Input value={restaurant} onChange={(e) => setRestaurant(e.target.value)} placeholder="e.g. Hotel Shree" />
           </div>
         )}
+
+        <div className="rounded-md border p-3 space-y-2 bg-muted/30">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-medium">Nutrition (optional)</Label>
+            <Button type="button" size="sm" variant="secondary" onClick={estimate} disabled={estimating} className="h-7 text-xs">
+              <Sparkles className="w-3 h-3 mr-1" />
+              {estimating ? "Estimating..." : "Auto-estimate"}
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Calories (kcal)</Label>
+              <Input type="number" inputMode="decimal" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="—" />
+            </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Protein (g)</Label>
+              <Input type="number" inputMode="decimal" value={proteinG} onChange={(e) => setProteinG(e.target.value)} placeholder="—" />
+            </div>
+          </div>
+          {estimateNote && <p className="text-[10px] text-muted-foreground italic">{estimateNote}</p>}
+        </div>
 
         <div>
           <Label className="text-xs">Notes (optional)</Label>
