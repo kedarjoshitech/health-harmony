@@ -334,6 +334,14 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
               <Label className="text-[10px] text-muted-foreground">Protein (g)</Label>
               <Input type="number" inputMode="decimal" value={proteinG} onChange={(e) => setProteinG(e.target.value)} placeholder="—" />
             </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Carbs (g)</Label>
+              <Input type="number" inputMode="decimal" value={carbsG} onChange={(e) => setCarbsG(e.target.value)} placeholder="—" />
+            </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Fats (g)</Label>
+              <Input type="number" inputMode="decimal" value={fatsG} onChange={(e) => setFatsG(e.target.value)} placeholder="—" />
+            </div>
           </div>
           {estimateNote && <p className="text-[10px] text-muted-foreground italic">{estimateNote}</p>}
         </div>
