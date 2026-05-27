@@ -1,0 +1,1 @@
+ALTER TABLE public.food_logs ADD COLUMN IF NOT EXISTS carbs_g numeric, ADD COLUMN IF NOT EXISTS fats_g numeric;

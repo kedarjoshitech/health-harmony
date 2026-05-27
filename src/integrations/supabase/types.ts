@@ -131,8 +131,10 @@ export type Database = {
       food_logs: {
         Row: {
           calories: number | null
+          carbs_g: number | null
           consumed_at: string
           created_at: string
+          fats_g: number | null
           food_item_id: string | null
           food_name: string
           id: string
@@ -148,8 +150,10 @@ export type Database = {
         }
         Insert: {
           calories?: number | null
+          carbs_g?: number | null
           consumed_at?: string
           created_at?: string
+          fats_g?: number | null
           food_item_id?: string | null
           food_name: string
           id?: string
@@ -165,8 +169,10 @@ export type Database = {
         }
         Update: {
           calories?: number | null
+          carbs_g?: number | null
           consumed_at?: string
           created_at?: string
+          fats_g?: number | null
           food_item_id?: string | null
           food_name?: string
           id?: string

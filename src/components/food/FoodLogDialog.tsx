@@ -57,6 +57,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
   const [picked, setPicked] = useState<{ id: string | null; name: string } | null>(null);
   const [calories, setCalories] = useState<string>("");
   const [proteinG, setProteinG] = useState<string>("");
+  const [carbsG, setCarbsG] = useState<string>("");
+  const [fatsG, setFatsG] = useState<string>("");
   const [estimating, setEstimating] = useState(false);
   const [estimateNote, setEstimateNote] = useState<string>("");
 
@@ -70,6 +72,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     setNotes("");
     setCalories("");
     setProteinG("");
+    setCarbsG("");
+    setFatsG("");
     setEstimateNote("");
     loadItems();
   }, [open, defaultMealType]);
@@ -139,6 +143,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
       if (data?.error) throw new Error(data.error);
       setCalories(String(data.calories ?? ""));
       setProteinG(String(data.protein_g ?? ""));
+      setCarbsG(String(data.carbs_g ?? ""));
+      setFatsG(String(data.fats_g ?? ""));
       setEstimateNote(`AI estimate (${data.confidence || "medium"}): ${data.note || ""}`);
       toast.success("Estimated — review and edit if needed");
     } catch (e: any) {
@@ -195,6 +201,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
       notes: notes || null,
       calories: calories ? Number(calories) : null,
       protein_g: proteinG ? Number(proteinG) : null,
+      carbs_g: carbsG ? Number(carbsG) : null,
+      fats_g: fatsG ? Number(fatsG) : null,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
@@ -325,6 +333,14 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
             <div>
               <Label className="text-[10px] text-muted-foreground">Protein (g)</Label>
               <Input type="number" inputMode="decimal" value={proteinG} onChange={(e) => setProteinG(e.target.value)} placeholder="—" />
+            </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Carbs (g)</Label>
+              <Input type="number" inputMode="decimal" value={carbsG} onChange={(e) => setCarbsG(e.target.value)} placeholder="—" />
+            </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Fats (g)</Label>
+              <Input type="number" inputMode="decimal" value={fatsG} onChange={(e) => setFatsG(e.target.value)} placeholder="—" />
             </div>
           </div>
           {estimateNote && <p className="text-[10px] text-muted-foreground italic">{estimateNote}</p>}

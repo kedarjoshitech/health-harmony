@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { Trash2, Utensils } from "lucide-react";
 import { FoodLogDialog } from "@/components/food/FoodLogDialog";
+import { NutritionCharts } from "@/components/food/NutritionCharts";
+import { QuickAddFoods } from "@/components/food/QuickAddFoods";
 import { MEAL_TYPES, mealTypeEmoji, mealTypeLabel, vegTypeColor, type MealType } from "@/lib/foodPresets";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -95,6 +97,10 @@ const Food = () => {
           </Button>
         ))}
       </div>
+
+      <QuickAddFoods onChanged={load} />
+
+      <NutritionCharts />
 
       <Tabs defaultValue="today">
         <TabsList>

@@ -44,7 +44,7 @@ Veg/Non-veg: ${veg_type || "veg"}
 Meal type: ${meal_type || "adhoc"}
 Context: ${sourceHint}
 
-Return JSON: {"calories": <integer kcal>, "protein_g": <number grams, 1 decimal>, "confidence": "low"|"medium"|"high", "note": "<short reasoning, <=80 chars>"}`;
+Return JSON: {"calories": <integer kcal>, "protein_g": <number, 1 decimal>, "carbs_g": <number, 1 decimal>, "fats_g": <number, 1 decimal>, "confidence": "low"|"medium"|"high", "note": "<short reasoning, <=80 chars>"}`;
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -76,7 +76,7 @@ Return JSON: {"calories": <integer kcal>, "protein_g": <number grams, 1 decimal>
     const data = await resp.json();
     const raw: string = data?.choices?.[0]?.message?.content ?? "";
     const cleaned = raw.replace(/```json|```/g, "").trim();
-    let parsed: { calories?: number; protein_g?: number; confidence?: string; note?: string } = {};
+    let parsed: { calories?: number; protein_g?: number; carbs_g?: number; fats_g?: number; confidence?: string; note?: string } = {};
     try {
       parsed = JSON.parse(cleaned);
     } catch {
@@ -84,10 +84,13 @@ Return JSON: {"calories": <integer kcal>, "protein_g": <number grams, 1 decimal>
       if (m) parsed = JSON.parse(m[0]);
     }
 
+    const r1 = (n: any) => Math.max(0, Math.round((Number(n) || 0) * 10) / 10);
     return new Response(
       JSON.stringify({
         calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
-        protein_g: Math.max(0, Math.round((Number(parsed.protein_g) || 0) * 10) / 10),
+        protein_g: r1(parsed.protein_g),
+        carbs_g: r1(parsed.carbs_g),
+        fats_g: r1(parsed.fats_g),
         confidence: parsed.confidence || "medium",
         note: parsed.note || "",
       }),
