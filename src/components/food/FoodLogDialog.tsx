@@ -309,6 +309,27 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
           </div>
         )}
 
+        <div className="rounded-md border p-3 space-y-2 bg-muted/30">
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-medium">Nutrition (optional)</Label>
+            <Button type="button" size="sm" variant="secondary" onClick={estimate} disabled={estimating} className="h-7 text-xs">
+              <Sparkles className="w-3 h-3 mr-1" />
+              {estimating ? "Estimating..." : "Auto-estimate"}
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Calories (kcal)</Label>
+              <Input type="number" inputMode="decimal" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="—" />
+            </div>
+            <div>
+              <Label className="text-[10px] text-muted-foreground">Protein (g)</Label>
+              <Input type="number" inputMode="decimal" value={proteinG} onChange={(e) => setProteinG(e.target.value)} placeholder="—" />
+            </div>
+          </div>
+          {estimateNote && <p className="text-[10px] text-muted-foreground italic">{estimateNote}</p>}
+        </div>
+
         <div>
           <Label className="text-xs">Notes (optional)</Label>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
