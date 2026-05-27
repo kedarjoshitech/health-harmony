@@ -22,7 +22,7 @@ import {
   type VegType,
   type FoodSource,
 } from "@/lib/foodPresets";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, Sparkles } from "lucide-react";
 
 interface FoodItemRow {
   id: string;
