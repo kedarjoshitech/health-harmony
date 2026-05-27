@@ -125,6 +125,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     let foodName = "";
     let foodItemId: string | null = null;
 
+
+
     if (tab === "pick") {
       if (!picked) { toast.error("Select a food first"); return; }
       foodName = picked.name;
