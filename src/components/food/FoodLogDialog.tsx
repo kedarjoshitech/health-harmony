@@ -55,6 +55,10 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
   const [time, setTime] = useState(format(new Date(), "HH:mm"));
   const [saving, setSaving] = useState(false);
   const [picked, setPicked] = useState<{ id: string | null; name: string } | null>(null);
+  const [calories, setCalories] = useState<string>("");
+  const [proteinG, setProteinG] = useState<string>("");
+  const [estimating, setEstimating] = useState(false);
+  const [estimateNote, setEstimateNote] = useState<string>("");
 
   useEffect(() => {
     if (!open) return;
