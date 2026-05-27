@@ -57,6 +57,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
   const [picked, setPicked] = useState<{ id: string | null; name: string } | null>(null);
   const [calories, setCalories] = useState<string>("");
   const [proteinG, setProteinG] = useState<string>("");
+  const [carbsG, setCarbsG] = useState<string>("");
+  const [fatsG, setFatsG] = useState<string>("");
   const [estimating, setEstimating] = useState(false);
   const [estimateNote, setEstimateNote] = useState<string>("");
 
@@ -70,6 +72,8 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     setNotes("");
     setCalories("");
     setProteinG("");
+    setCarbsG("");
+    setFatsG("");
     setEstimateNote("");
     loadItems();
   }, [open, defaultMealType]);
