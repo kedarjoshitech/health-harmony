@@ -39,12 +39,20 @@ interface Row {
   calories: number | null;
   protein_g: number | null;
   carbs_g: number | null;
-  fats_g: number | null;
-}
-
 const COLORS = {
   calories: "hsl(var(--primary))",
   protein: "hsl(160 70% 45%)",
+  carbs: "hsl(40 90% 55%)",
+  fats: "hsl(0 75% 60%)",
+};
+
+const tooltipStyle = {
+  background: "hsl(var(--popover))",
+  border: "1px solid hsl(var(--border))",
+  borderRadius: 8,
+  fontSize: 12,
+} as const;
+
   carbs: "hsl(40 90% 55%)",
   fats: "hsl(0 75% 60%)",
 };
