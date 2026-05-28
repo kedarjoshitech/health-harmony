@@ -172,6 +172,15 @@ export function NutritionCharts() {
               <Stat label="Avg kcal" value={avg.calories} color={COLORS.calories} />
               <Stat label="Avg P (g)" value={avg.protein} color={COLORS.protein} />
               <Stat label="Avg C (g)" value={avg.carbs} color={COLORS.carbs} />
+              <Stat label="Avg F (g)" value={avg.fats} color={COLORS.fats} />
+            </div>
+
+            {loading ? (
+              <div className="h-56 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+              </div>
+            ) : (
+              <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="h-56">
                     <p className="text-xs text-muted-foreground mb-1">Calories (kcal)</p>
@@ -180,14 +189,7 @@ export function NutritionCharts() {
                         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                         <XAxis dataKey="label" fontSize={10} />
                         <YAxis fontSize={10} />
-                        <Tooltip
-                          contentStyle={{
-                            background: "hsl(var(--popover))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
-                          }}
-                        />
+                        <Tooltip contentStyle={tooltipStyle} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Bar dataKey="calories" fill={COLORS.calories} name="Calories" radius={[4, 4, 0, 0]} />
                       </BarChart>
@@ -201,14 +203,7 @@ export function NutritionCharts() {
                         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                         <XAxis dataKey="label" fontSize={10} />
                         <YAxis fontSize={10} />
-                        <Tooltip
-                          contentStyle={{
-                            background: "hsl(var(--popover))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
-                          }}
-                        />
+                        <Tooltip contentStyle={tooltipStyle} />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Bar dataKey="protein" stackId="m" fill={COLORS.protein} name="Protein" />
                         <Bar dataKey="carbs" stackId="m" fill={COLORS.carbs} name="Carbs" />
@@ -228,48 +223,12 @@ export function NutritionCharts() {
                         <YAxis fontSize={10} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
                         <Tooltip
                           formatter={(v: number) => `${Math.round(v * 100)}%`}
-                          contentStyle={{
-                            background: "hsl(var(--popover))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
-                          }}
+                          contentStyle={tooltipStyle}
                         />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
                         <Bar dataKey="protein" stackId="p" fill={COLORS.protein} name="Protein" />
                         <Bar dataKey="carbs" stackId="p" fill={COLORS.carbs} name="Carbs" />
                         <Bar dataKey="fats" stackId="p" fill={COLORS.fats} name="Fats" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  <div className="h-56">
-
-                      <Bar dataKey="calories" fill={COLORS.calories} name="Calories" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="h-56">
-                    <p className="text-xs text-muted-foreground mb-1">Macros (g)</p>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={series} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis dataKey="label" fontSize={10} />
-                        <YAxis fontSize={10} />
-                        <Tooltip
-                          contentStyle={{
-                            background: "hsl(var(--popover))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Bar dataKey="protein" stackId="m" fill={COLORS.protein} name="Protein" />
-                        <Bar dataKey="carbs" stackId="m" fill={COLORS.carbs} name="Carbs" />
-                        <Bar dataKey="fats" stackId="m" fill={COLORS.fats} name="Fats" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -288,14 +247,7 @@ export function NutritionCharts() {
                               <Cell key={i} fill={m.fill} />
                             ))}
                           </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              background: "hsl(var(--popover))",
-                              border: "1px solid hsl(var(--border))",
-                              borderRadius: 8,
-                              fontSize: 12,
-                            }}
-                          />
+                          <Tooltip contentStyle={tooltipStyle} />
                           <Legend wrapperStyle={{ fontSize: 11 }} />
                         </PieChart>
                       </ResponsiveContainer>
@@ -304,6 +256,8 @@ export function NutritionCharts() {
                 </div>
               </>
             )}
+          </TabsContent>
+
           </TabsContent>
         </Tabs>
       </CardContent>
