@@ -136,6 +136,13 @@ export function NutritionCharts() {
     });
   }, [rows, range, from, to]);
 
+  const percentSeries = series.map((s) => {
+    const total = (s.protein || 0) + (s.carbs || 0) + (s.fats || 0);
+    return total > 0
+      ? { label: s.label, protein: s.protein / total, carbs: s.carbs / total, fats: s.fats / total }
+      : { label: s.label, protein: 0, carbs: 0, fats: 0 };
+  });
+
   const totals = series.reduce(
     (a, s) => ({
       calories: a.calories + s.calories,
