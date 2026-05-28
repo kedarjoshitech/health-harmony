@@ -39,6 +39,9 @@ interface Row {
   calories: number | null;
   protein_g: number | null;
   carbs_g: number | null;
+  fats_g: number | null;
+}
+
 const COLORS = {
   calories: "hsl(var(--primary))",
   protein: "hsl(160 70% 45%)",
@@ -53,9 +56,6 @@ const tooltipStyle = {
   fontSize: 12,
 } as const;
 
-  carbs: "hsl(40 90% 55%)",
-  fats: "hsl(0 75% 60%)",
-};
 
 export function NutritionCharts() {
   const { user } = useAuth();
