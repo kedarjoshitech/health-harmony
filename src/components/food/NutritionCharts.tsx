@@ -258,7 +258,6 @@ export function NutritionCharts() {
             )}
           </TabsContent>
 
-          </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
