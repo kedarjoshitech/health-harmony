@@ -19,9 +19,21 @@ export function PushPermissionBanner() {
   const [permState, setPermState] = useState<NotificationPermission | "unsupported">("default");
   const [dismissed, setDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [iosNeedsInstall, setIosNeedsInstall] = useState(false);
 
   useEffect(() => {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream;
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+
+    if (isIOS && !isStandalone) {
+      // iOS Safari only supports Web Push when the site is added to the Home Screen (iOS 16.4+)
+      setIosNeedsInstall(true);
+      return;
+    }
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
       setPermState("unsupported");
       return;
     }
