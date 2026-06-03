@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
 const quotes = [
@@ -24,12 +24,20 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  if (!cronSecret || req.headers.get("x-cron-secret") !== cronSecret) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
-    // Get current time in IST
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
     const now = new Date();
     const istOffset = 5.5 * 60 * 60 * 1000;
     const istNow = new Date(now.getTime() + istOffset);
@@ -40,7 +48,6 @@ Deno.serve(async (req) => {
     const dayStart = `${istDateStr}T00:00:00+05:30`;
     const dayEnd = `${istDateStr}T23:59:59+05:30`;
 
-    // Get all users with water reminders enabled
     const { data: settings, error: settingsErr } = await supabase
       .from("water_settings")
       .select("*")
@@ -53,31 +60,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    const results = [];
+    let sent = 0;
+    let skipped = 0;
 
     for (const setting of settings) {
-      // Check if current time is within reminder window
       const startParts = setting.reminder_start_time.split(":");
       const endParts = setting.reminder_end_time.split(":");
       const startMinutes = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
       const endMinutes = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
       const currentMinutes = currentHour * 60 + currentMinute;
 
-      if (currentMinutes < startMinutes || currentMinutes > endMinutes) {
-        results.push({ user_id: setting.user_id, skipped: true, reason: "outside reminder window" });
-        continue;
-      }
+      if (currentMinutes < startMinutes || currentMinutes > endMinutes) { skipped++; continue; }
 
-      // Check if it's time based on interval (allow 5-min tolerance)
       const minutesSinceStart = currentMinutes - startMinutes;
       const interval = setting.reminder_interval_minutes;
       const remainder = minutesSinceStart % interval;
-      if (remainder > 5 && remainder < interval - 5) {
-        results.push({ user_id: setting.user_id, skipped: true, reason: "not at interval" });
-        continue;
-      }
+      if (remainder > 5 && remainder < interval - 5) { skipped++; continue; }
 
-      // Check today's water intake vs goal
       const { data: todayLogs } = await supabase
         .from("water_logs")
         .select("amount_ml")
@@ -86,12 +85,7 @@ Deno.serve(async (req) => {
         .lte("logged_at", dayEnd);
 
       const totalMl = todayLogs?.reduce((sum, l) => sum + l.amount_ml, 0) || 0;
-
-      // Skip if goal already met
-      if (totalMl >= setting.daily_goal_ml) {
-        results.push({ user_id: setting.user_id, skipped: true, reason: "goal already met" });
-        continue;
-      }
+      if (totalMl >= setting.daily_goal_ml) { skipped++; continue; }
 
       const remaining = setting.daily_goal_ml - totalMl;
       const percent = Math.round((totalMl / setting.daily_goal_ml) * 100);
@@ -104,16 +98,12 @@ Deno.serve(async (req) => {
         url: "/water",
       });
 
-      // Get push subscriptions
       const { data: subscriptions } = await supabase
         .from("push_subscriptions")
         .select("*")
         .eq("user_id", setting.user_id);
 
-      if (!subscriptions || subscriptions.length === 0) {
-        results.push({ user_id: setting.user_id, skipped: true, reason: "no push subscription" });
-        continue;
-      }
+      if (!subscriptions || subscriptions.length === 0) { skipped++; continue; }
 
       for (const sub of subscriptions) {
         try {
@@ -122,22 +112,22 @@ Deno.serve(async (req) => {
             headers: { "Content-Type": "application/json", TTL: "86400" },
             body: payload,
           });
-          results.push({ user_id: setting.user_id, status: res.status });
-
           if (res.status === 410) {
             await supabase.from("push_subscriptions").delete().eq("id", sub.id);
           }
+          sent++;
         } catch (e) {
-          results.push({ user_id: setting.user_id, error: String(e) });
+          console.error("water-reminder push error:", e);
         }
       }
     }
 
-    return new Response(JSON.stringify({ time: currentTimeStr, results }), {
+    return new Response(JSON.stringify({ time: currentTimeStr, sent, skipped }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("water-reminder error:", e);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
