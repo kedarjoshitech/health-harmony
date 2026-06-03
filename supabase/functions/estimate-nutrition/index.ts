@@ -1,4 +1,6 @@
 // Estimates calories and protein for a food entry using Lovable AI Gateway.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -11,9 +13,30 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Require authenticated user — prevents anonymous AI cost abuse.
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+    const { data: { user }, error: userErr } = await supabase.auth.getUser();
+    if (userErr || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { food_name, quantity, source, veg_type, meal_type } = await req.json();
-    if (!food_name) {
-      return new Response(JSON.stringify({ error: "food_name required" }), {
+    if (!food_name || typeof food_name !== "string" || food_name.length > 200) {
+      return new Response(JSON.stringify({ error: "Invalid food_name" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -67,7 +90,8 @@ Return JSON: {"calories": <integer kcal>, "protein_g": <number, 1 decimal>, "car
 
     if (!resp.ok) {
       const t = await resp.text();
-      return new Response(JSON.stringify({ error: "AI error", detail: t }), {
+      console.error("AI gateway error:", resp.status, t);
+      return new Response(JSON.stringify({ error: "AI service unavailable" }), {
         status: 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -97,7 +121,8 @@ Return JSON: {"calories": <integer kcal>, "protein_g": <number, 1 decimal>, "car
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("estimate-nutrition error:", e);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
