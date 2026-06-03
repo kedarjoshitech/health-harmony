@@ -89,7 +89,26 @@ export function PushPermissionBanner() {
     localStorage.setItem("push-banner-dismissed", "true");
   };
 
-  if (dismissed || permState === "granted" || permState === "unsupported") return null;
+  if (dismissed) return null;
+
+  if (iosNeedsInstall) {
+    return (
+      <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
+        <Bell className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-foreground">Enable notifications on iPhone</p>
+          <p className="text-xs text-muted-foreground">
+            In Safari, tap the Share icon → <strong>Add to Home Screen</strong>. Then open the app from your Home Screen and enable notifications (requires iOS 16.4+).
+          </p>
+        </div>
+        <button onClick={dismiss} className="text-muted-foreground hover:text-foreground p-1">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
+  if (permState === "granted" || permState === "unsupported") return null;
 
   return (
     <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex items-center gap-3">
