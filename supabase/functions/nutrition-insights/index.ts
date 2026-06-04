@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       userClient.from("supplement_logs").select("taken_at,status,supplement_id").gte("taken_at", startDate),
       userClient.from("supplements").select("id,name"),
       userClient.from("water_logs").select("logged_at,amount_ml").gte("logged_at", startDate),
-      userClient.from("profiles").select("display_name,date_of_birth,gender,health_conditions,health_goals").eq("user_id", user.id).maybeSingle(),
+      userClient.from("profiles").select("display_name,age,gender,health_conditions,dietary_goals").eq("user_id", user.id).maybeSingle(),
     ]);
 
     const food = foodRes.data || [];
@@ -85,12 +85,14 @@ Deno.serve(async (req) => {
     food.forEach((f: any) => topFoods.set(f.food_name, (topFoods.get(f.food_name) || 0) + 1));
     const top10 = [...topFoods.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
 
-    const profile = profileRes.data || {};
+    const profile: any = profileRes.data || {};
     const summary = {
       window_days: daysNum,
       profile: {
-        conditions: (profile as any).health_conditions || [],
-        goals: (profile as any).health_goals || [],
+        age: profile.age || null,
+        gender: profile.gender || null,
+        conditions: profile.health_conditions || [],
+        goals: profile.dietary_goals || [],
       },
       daily: dailyArr.map(([d, x]) => ({
         date: d,
