@@ -7,7 +7,9 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { exportCsv, exportPdf } from "@/lib/exportReports";
 import { downloadNutritionCsv, downloadNutritionPdf } from "@/lib/exportNutrition";
-import { Utensils } from "lucide-react";
+import { downloadDoctorPdf } from "@/lib/doctorReport";
+import { NutritionInsightsCard } from "@/components/reports/NutritionInsightsCard";
+import { Utensils, Stethoscope } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -185,10 +187,19 @@ const Reports = () => {
               >
                 <Utensils className="w-4 h-4 mr-1" /> Nutrition PDF
               </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => downloadDoctorPdf({ userId: user.id, days: period === "week" ? 7 : 30 })}
+              >
+                <Stethoscope className="w-4 h-4 mr-1" /> Doctor PDF
+              </Button>
             </>
           )}
         </div>
       )}
+
+      {user && <NutritionInsightsCard />}
 
       <Tabs value={period} onValueChange={(v) => setPeriod(v as Period)}>
         <TabsList>
