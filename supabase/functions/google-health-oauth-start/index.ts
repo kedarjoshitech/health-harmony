@@ -11,15 +11,16 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const REDIRECT_URI = `${SUPABASE_URL}/functions/v1/google-health-oauth-callback`;
-// Fitbit-style scopes, supported by the Google Health API migration.
+// Google Health API scopes (post-Fitbit migration).
 const SCOPES = [
-  "activity",
-  "heartrate",
-  "sleep",
-  "weight",
-  "profile",
-  "nutrition",
-  "oxygen_saturation",
+  "openid",
+  "email",
+  "https://www.googleapis.com/auth/health.activity.read",
+  "https://www.googleapis.com/auth/health.heart_rate.read",
+  "https://www.googleapis.com/auth/health.sleep.read",
+  "https://www.googleapis.com/auth/health.body.read",
+  "https://www.googleapis.com/auth/health.nutrition.read",
+  "https://www.googleapis.com/auth/health.oxygen_saturation.read",
 ].join(" ");
 
 Deno.serve(async (req) => {
@@ -38,12 +39,14 @@ Deno.serve(async (req) => {
     const returnTo = url.searchParams.get("return_to") || "/fitbit";
     const state = btoa(JSON.stringify({ uid: user.id, r: returnTo, n: crypto.randomUUID() }));
 
-    const authUrl = new URL("https://www.fitbit.com/oauth2/authorize");
+    const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("response_type", "code");
     authUrl.searchParams.set("client_id", CLIENT_ID);
     authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
     authUrl.searchParams.set("scope", SCOPES);
     authUrl.searchParams.set("state", state);
+    authUrl.searchParams.set("access_type", "offline");
+    authUrl.searchParams.set("include_granted_scopes", "true");
     authUrl.searchParams.set("prompt", "consent");
 
     return new Response(JSON.stringify({ url: authUrl.toString(), redirect_uri: REDIRECT_URI }), {

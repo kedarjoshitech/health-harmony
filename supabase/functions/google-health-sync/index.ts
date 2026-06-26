@@ -13,21 +13,25 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-const TOKEN_URL = "https://api.fitbit.com/oauth2/token";
-const API_BASE = "https://api.fitbit.com/1/user/-";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const API_BASE = "https://healthapi.googleapis.com/v1/user/-";
 
 async function refreshIfNeeded(admin: any, row: any) {
   const expiresAt = new Date(row.expires_at).getTime();
   if (expiresAt - Date.now() > 60_000) return row;
-  const basic = btoa(`${CLIENT_ID}:${CLIENT_SECRET}`);
   const res = await fetch(TOKEN_URL, {
     method: "POST",
-    headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: row.refresh_token }),
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: row.refresh_token,
+      client_id: CLIENT_ID,
+      client_secret: CLIENT_SECRET,
+    }),
   });
   const j = await res.json();
   if (!res.ok) throw new Error("refresh failed: " + JSON.stringify(j));
-  const newExpiry = new Date(Date.now() + (j.expires_in ?? 28800) * 1000).toISOString();
+  const newExpiry = new Date(Date.now() + (j.expires_in ?? 3600) * 1000).toISOString();
   await admin.from("google_health_tokens").update({
     access_token: j.access_token,
     refresh_token: j.refresh_token ?? row.refresh_token,
