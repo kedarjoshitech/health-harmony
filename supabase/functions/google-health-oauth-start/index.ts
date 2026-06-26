@@ -15,12 +15,11 @@ const REDIRECT_URI = `${SUPABASE_URL}/functions/v1/google-health-oauth-callback`
 const SCOPES = [
   "openid",
   "email",
-  "https://www.googleapis.com/auth/health.activity.read",
-  "https://www.googleapis.com/auth/health.heart_rate.read",
-  "https://www.googleapis.com/auth/health.sleep.read",
-  "https://www.googleapis.com/auth/health.body.read",
-  "https://www.googleapis.com/auth/health.nutrition.read",
-  "https://www.googleapis.com/auth/health.oxygen_saturation.read",
+  "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
+  "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly",
+  "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
+  "https://www.googleapis.com/auth/googlehealth.nutrition.readonly",
+  "https://www.googleapis.com/auth/googlehealth.profile.readonly",
 ].join(" ");
 
 Deno.serve(async (req) => {
