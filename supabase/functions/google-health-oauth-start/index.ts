@@ -11,15 +11,16 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const REDIRECT_URI = `${SUPABASE_URL}/functions/v1/google-health-oauth-callback`;
-// Fitbit-style scopes, supported by the Google Health API migration.
+// Google Health API scopes (post-Fitbit migration).
 const SCOPES = [
-  "activity",
-  "heartrate",
-  "sleep",
-  "weight",
-  "profile",
-  "nutrition",
-  "oxygen_saturation",
+  "openid",
+  "email",
+  "https://www.googleapis.com/auth/health.activity.read",
+  "https://www.googleapis.com/auth/health.heart_rate.read",
+  "https://www.googleapis.com/auth/health.sleep.read",
+  "https://www.googleapis.com/auth/health.body.read",
+  "https://www.googleapis.com/auth/health.nutrition.read",
+  "https://www.googleapis.com/auth/health.oxygen_saturation.read",
 ].join(" ");
 
 Deno.serve(async (req) => {
