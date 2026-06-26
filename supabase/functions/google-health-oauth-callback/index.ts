@@ -38,19 +38,16 @@ Deno.serve(async (req) => {
       return htmlRedirect(`${origin}${returnTo}?google_health=error`, "Connection cancelled");
     }
 
-    const basic = btoa(`${CLIENT_ID}:${CLIENT_SECRET}`);
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       code,
       redirect_uri: REDIRECT_URI,
       client_id: CLIENT_ID,
+      client_secret: CLIENT_SECRET,
     });
     const tokenRes = await fetch(TOKEN_URL, {
       method: "POST",
-      headers: {
-        Authorization: `Basic ${basic}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,
     });
     const tokenJson = await tokenRes.json();
