@@ -7,7 +7,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const REDIRECT_URI = `${SUPABASE_URL}/functions/v1/google-health-oauth-callback`;
 
-const TOKEN_URL = "https://api.fitbit.com/oauth2/token";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
 function htmlRedirect(target: string, message: string) {
   return new Response(
