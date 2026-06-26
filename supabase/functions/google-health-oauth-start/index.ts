@@ -39,12 +39,14 @@ Deno.serve(async (req) => {
     const returnTo = url.searchParams.get("return_to") || "/fitbit";
     const state = btoa(JSON.stringify({ uid: user.id, r: returnTo, n: crypto.randomUUID() }));
 
-    const authUrl = new URL("https://www.fitbit.com/oauth2/authorize");
+    const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("response_type", "code");
     authUrl.searchParams.set("client_id", CLIENT_ID);
     authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
     authUrl.searchParams.set("scope", SCOPES);
     authUrl.searchParams.set("state", state);
+    authUrl.searchParams.set("access_type", "offline");
+    authUrl.searchParams.set("include_granted_scopes", "true");
     authUrl.searchParams.set("prompt", "consent");
 
     return new Response(JSON.stringify({ url: authUrl.toString(), redirect_uri: REDIRECT_URI }), {
