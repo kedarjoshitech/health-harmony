@@ -30,8 +30,16 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    let returnTo = "/fitbit";
+    try {
+      const body = await req.json();
+      if (body?.return_to) returnTo = String(body.return_to);
+    } catch { /* no body or invalid JSON */ }
     const url = new URL(req.url);
-    const returnTo = url.searchParams.get("return_to") || "/fitbit";
+    if (returnTo === "/fitbit") {
+      const queryReturnTo = url.searchParams.get("return_to");
+      if (queryReturnTo) returnTo = queryReturnTo;
+    }
     const reqOrigin = req.headers.get("origin") || `${url.protocol}//${url.host}`;
     const returnUrl = returnTo.startsWith("http") ? returnTo : `${reqOrigin}${returnTo}`;
     const state = btoa(JSON.stringify({ uid: user.id, r: returnUrl, n: crypto.randomUUID() }));
