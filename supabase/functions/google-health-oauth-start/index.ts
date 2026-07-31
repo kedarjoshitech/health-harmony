@@ -32,7 +32,9 @@ Deno.serve(async (req) => {
 
     const url = new URL(req.url);
     const returnTo = url.searchParams.get("return_to") || "/fitbit";
-    const state = btoa(JSON.stringify({ uid: user.id, r: returnTo, n: crypto.randomUUID() }));
+    const reqOrigin = req.headers.get("origin") || `${url.protocol}//${url.host}`;
+    const returnUrl = returnTo.startsWith("http") ? returnTo : `${reqOrigin}${returnTo}`;
+    const state = btoa(JSON.stringify({ uid: user.id, r: returnUrl, n: crypto.randomUUID() }));
 
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("response_type", "code");
