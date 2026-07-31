@@ -371,7 +371,7 @@ export type Database = {
           metric_type: string
           notes: string | null
           recorded_at: string
-          source: string | null
+          source: string
           unit: string
           user_id: string
           value: number
@@ -382,7 +382,7 @@ export type Database = {
           metric_type: string
           notes?: string | null
           recorded_at?: string
-          source?: string | null
+          source?: string
           unit: string
           user_id: string
           value: number
@@ -393,7 +393,7 @@ export type Database = {
           metric_type?: string
           notes?: string | null
           recorded_at?: string
-          source?: string | null
+          source?: string
           unit?: string
           user_id?: string
           value?: number
