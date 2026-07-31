@@ -1,10 +1,6 @@
 // Returns a Google Health (Fitbit) OAuth authorization URL for the signed-in user.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const CLIENT_ID = Deno.env.get("GOOGLE_HEALTH_CLIENT_ID")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -34,9 +30,19 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    let returnTo = "/fitbit";
+    try {
+      const body = await req.json();
+      if (body?.return_to) returnTo = String(body.return_to);
+    } catch { /* no body or invalid JSON */ }
     const url = new URL(req.url);
-    const returnTo = url.searchParams.get("return_to") || "/fitbit";
-    const state = btoa(JSON.stringify({ uid: user.id, r: returnTo, n: crypto.randomUUID() }));
+    if (returnTo === "/fitbit") {
+      const queryReturnTo = url.searchParams.get("return_to");
+      if (queryReturnTo) returnTo = queryReturnTo;
+    }
+    const reqOrigin = req.headers.get("origin") || `${url.protocol}//${url.host}`;
+    const returnUrl = returnTo.startsWith("http") ? returnTo : `${reqOrigin}${returnTo}`;
+    const state = btoa(JSON.stringify({ uid: user.id, r: returnUrl, n: crypto.randomUUID() }));
 
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("response_type", "code");

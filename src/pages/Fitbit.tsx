@@ -49,7 +49,7 @@ const Fitbit = () => {
     setBusy("connect");
     try {
       const { data, error } = await supabase.functions.invoke("google-health-oauth-start", {
-        body: {},
+        body: { return_to: `${window.location.origin}/fitbit` },
       });
       if (error) throw error;
       if (!data?.url) throw new Error("No auth URL returned");
