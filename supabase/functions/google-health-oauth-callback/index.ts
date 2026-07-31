@@ -24,18 +24,17 @@ Deno.serve(async (req) => {
   const code = url.searchParams.get("code");
   const stateStr = url.searchParams.get("state");
   const error = url.searchParams.get("error");
-  const origin = req.headers.get("origin") || url.origin;
-  let returnTo = "/fitbit";
+  let returnUrl = `${url.origin}/fitbit`;
   let userId: string | null = null;
 
   try {
     if (stateStr) {
       const parsed = JSON.parse(atob(stateStr));
       userId = parsed.uid;
-      returnTo = parsed.r || returnTo;
+      returnUrl = parsed.r || returnUrl;
     }
     if (error || !code || !userId) {
-      return htmlRedirect(`${origin}${returnTo}?google_health=error`, "Connection cancelled");
+      return htmlRedirect(`${returnUrl}?google_health=error`, "Connection cancelled");
     }
 
     const body = new URLSearchParams({
