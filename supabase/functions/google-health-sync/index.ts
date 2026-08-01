@@ -211,9 +211,13 @@ async function syncUser(admin: any, row: any, days: number) {
   }
   for (const [day, { kg }] of weightByDay) push("weight", day, kg, "kg");
 
-  // ---- Upsert --------------------------------------------------------------
+  // ---- Upsert (deduplicated on the conflict key) ---------------------------
   let upserted = 0;
-  const rows = metrics.map((m) => ({ ...m, user_id: row.user_id }));
+  const dedup = new Map<string, Metric & { user_id: string }>();
+  for (const m of metrics) {
+    dedup.set(`${m.metric_type}|${m.recorded_at}|${m.source}`, { ...m, user_id: row.user_id });
+  }
+  const rows = Array.from(dedup.values());
   for (let i = 0; i < rows.length; i += 200) {
     const chunk = rows.slice(i, i + 200);
     const { error } = await admin
@@ -222,6 +226,7 @@ async function syncUser(admin: any, row: any, days: number) {
     if (error) console.error("upsert err", error.message);
     else upserted += chunk.length;
   }
+
 
   await admin.from("google_health_tokens").update({ last_sync_at: new Date().toISOString() }).eq("user_id", row.user_id);
   return { user_id: row.user_id, inserted: upserted, metrics_found: metrics.length, days };
