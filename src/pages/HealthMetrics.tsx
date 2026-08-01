@@ -168,6 +168,20 @@ const HealthMetrics = () => {
         </CardContent>
       </Card>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground mr-1">Period:</span>
+        {RANGES.map((r) => (
+          <Button
+            key={r.value}
+            size="sm"
+            variant={range === r.value ? "default" : "outline"}
+            onClick={() => setRange(r.value)}
+          >
+            {r.label}
+          </Button>
+        ))}
+      </div>
+
       <Tabs defaultValue="charts">
         <TabsList>
           <TabsTrigger value="charts">📊 Charts</TabsTrigger>
@@ -179,7 +193,7 @@ const HealthMetrics = () => {
             <p className="text-muted-foreground text-center py-8">Loading...</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {METRIC_TYPES.map((mt) => {
+              {chartTypes.map((mt) => {
                 const data = groupedMetrics[mt.value] || [];
                 const config = CHART_CONFIGS[mt.value];
                 return (
