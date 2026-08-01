@@ -131,7 +131,12 @@ const Fitbit = () => {
                 Disconnect
               </Button>
             </div>
+            <p className="text-sm text-muted-foreground pt-1">
+              Synced data (steps, distance, active zone minutes, resting heart rate, HRV, SpO₂, breathing rate, sleep &amp; deep/REM sleep, weight) appears on{" "}
+              <Link to="/health-metrics" className="text-primary underline">Health Metrics</Link>.
+            </p>
           </div>
+
         ) : (
           <div className="flex flex-col items-center justify-center text-center min-h-[260px]">
             <Watch className="w-12 h-12 text-muted-foreground/40 mb-4" />
