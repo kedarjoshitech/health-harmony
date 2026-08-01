@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import MetricFormDialog, { METRIC_TYPES } from "@/components/health/MetricFormDialog";
+import MetricFormDialog, { METRIC_TYPES, ALL_METRIC_TYPES } from "@/components/health/MetricFormDialog";
 import MetricChart from "@/components/health/MetricChart";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -33,7 +33,25 @@ const CHART_CONFIGS: Record<string, { color: string; normalRange?: { min: number
   stress: { color: "#ef4444" },
   sleep_hours: { color: "#6366f1", normalRange: { min: 7, max: 9 } },
   water_intake: { color: "#06b6d4", normalRange: { min: 2.5, max: 4 } },
+  steps: { color: "#0ea5e9" },
+  distance: { color: "#14b8a6" },
+  active_zone_minutes: { color: "#f97316" },
+  resting_heart_rate: { color: "#e11d48", normalRange: { min: 50, max: 75 } },
+  hrv: { color: "#8b5cf6" },
+  spo2: { color: "#0891b2", normalRange: { min: 95, max: 100 } },
+  respiratory_rate: { color: "#64748b", normalRange: { min: 12, max: 20 } },
+  deep_sleep: { color: "#4338ca" },
+  rem_sleep: { color: "#7c3aed" },
 };
+
+const RANGES = [
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+  { value: "90", label: "3 months" },
+  { value: "365", label: "1 year" },
+  { value: "all", label: "All" },
+];
+
 
 const HealthMetrics = () => {
   const { user } = useAuth();
