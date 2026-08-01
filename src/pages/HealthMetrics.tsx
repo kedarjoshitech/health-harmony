@@ -105,17 +105,28 @@ const HealthMetrics = () => {
     }
   };
 
-  const groupedMetrics = METRIC_TYPES.reduce((acc, mt) => {
-    acc[mt.value] = metrics.filter((m) => m.metric_type === mt.value);
+  const rangeMetrics = (() => {
+    if (range === "all") return metrics;
+    const cutoff = subDays(new Date(), Number(range));
+    return metrics.filter((m) => new Date(m.recorded_at) >= cutoff);
+  })();
+
+  const groupedMetrics = ALL_METRIC_TYPES.reduce((acc, mt) => {
+    acc[mt.value] = rangeMetrics.filter((m) => m.metric_type === mt.value);
     return acc;
   }, {} as Record<string, HealthMetric[]>);
+
+  const chartTypes = ALL_METRIC_TYPES.filter(
+    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0 || METRIC_TYPES.some((m) => m.value === mt.value),
+  );
 
   const todayStr = format(new Date(), "yyyy-MM-dd");
   const todayMetrics = metrics.filter((m) => m.recorded_at.startsWith(todayStr));
 
-  const recentMetrics = metrics.slice(0, 10);
+  const recentMetrics = rangeMetrics.slice(0, 100);
 
-  const getMetricInfo = (type: string) => METRIC_TYPES.find((m) => m.value === type);
+  const getMetricInfo = (type: string) => ALL_METRIC_TYPES.find((m) => m.value === type);
+
 
   return (
     <div className="space-y-6">
