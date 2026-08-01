@@ -117,10 +117,15 @@ const Fitbit = () => {
               <p className="text-xs text-muted-foreground">Scopes: {token.scope}</p>
             )}
             <div className="flex flex-wrap gap-2 pt-2">
-              <Button onClick={sync} disabled={busy !== null}>
+              <Button onClick={() => sync(30)} disabled={busy !== null}>
                 {busy === "sync" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
-                Sync now
+                Sync now (30 days)
               </Button>
+              <Button variant="secondary" onClick={() => sync(365)} disabled={busy !== null}>
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Full history (1 year)
+              </Button>
+
               <Button variant="outline" onClick={disconnect} disabled={busy !== null}>
                 {busy === "disconnect" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Unplug className="w-4 h-4 mr-2" />}
                 Disconnect
