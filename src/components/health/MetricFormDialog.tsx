@@ -20,6 +20,22 @@ const METRIC_TYPES = [
   { value: "water_intake", label: "Water Intake", unit: "liters", icon: "💧" },
 ];
 
+// Metrics that arrive automatically from Fitbit / Google Health (not manually logged)
+const DEVICE_METRIC_TYPES = [
+  { value: "steps", label: "Steps", unit: "steps", icon: "👟" },
+  { value: "distance", label: "Distance", unit: "km", icon: "📍" },
+  { value: "active_zone_minutes", label: "Active Zone Minutes", unit: "min", icon: "🔥" },
+  { value: "resting_heart_rate", label: "Resting Heart Rate", unit: "bpm", icon: "💓" },
+  { value: "hrv", label: "Heart Rate Variability", unit: "ms", icon: "📈" },
+  { value: "spo2", label: "Blood Oxygen (SpO₂)", unit: "%", icon: "🫁" },
+  { value: "respiratory_rate", label: "Respiratory Rate", unit: "br/min", icon: "🌬️" },
+  { value: "deep_sleep", label: "Deep Sleep", unit: "min", icon: "🌙" },
+  { value: "rem_sleep", label: "REM Sleep", unit: "min", icon: "💤" },
+];
+
+const ALL_METRIC_TYPES = [...METRIC_TYPES, ...DEVICE_METRIC_TYPES];
+
+
 interface MetricFormDialogProps {
   onSubmit: (data: { metric_type: string; value: number; unit: string; notes: string }) => void;
 }
