@@ -57,6 +57,7 @@ const HealthMetrics = () => {
   const { user } = useAuth();
   const [metrics, setMetrics] = useState<HealthMetric[]>([]);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState("30");
 
   const fetchMetrics = async () => {
     if (!user) return;
