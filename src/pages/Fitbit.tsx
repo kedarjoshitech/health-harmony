@@ -60,12 +60,14 @@ const Fitbit = () => {
     }
   };
 
-  const sync = async () => {
+  const sync = async (days: number) => {
     setBusy("sync");
     try {
-      const { data, error } = await supabase.functions.invoke("google-health-sync", { body: {} });
+      const { data, error } = await supabase.functions.invoke("google-health-sync", { body: { days } });
       if (error) throw error;
-      toast.success(`Synced ${data?.results?.[0]?.inserted ?? 0} new metrics`);
+      const res = data?.results?.[0];
+      if (res?.error) throw new Error("Sync failed on the device API");
+      toast.success(`Synced ${res?.inserted ?? 0} readings from the last ${days} days`);
       await load();
     } catch (e: any) {
       toast.error(e.message ?? "Sync failed");
@@ -73,6 +75,7 @@ const Fitbit = () => {
       setBusy(null);
     }
   };
+
 
   const disconnect = async () => {
     if (!user) return;
