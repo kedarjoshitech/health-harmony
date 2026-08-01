@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import { HeartPulse, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import MetricFormDialog, { METRIC_TYPES } from "@/components/health/MetricFormDialog";
+import MetricFormDialog, { METRIC_TYPES, ALL_METRIC_TYPES } from "@/components/health/MetricFormDialog";
 import MetricChart from "@/components/health/MetricChart";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -33,12 +33,31 @@ const CHART_CONFIGS: Record<string, { color: string; normalRange?: { min: number
   stress: { color: "#ef4444" },
   sleep_hours: { color: "#6366f1", normalRange: { min: 7, max: 9 } },
   water_intake: { color: "#06b6d4", normalRange: { min: 2.5, max: 4 } },
+  steps: { color: "#0ea5e9" },
+  distance: { color: "#14b8a6" },
+  active_zone_minutes: { color: "#f97316" },
+  resting_heart_rate: { color: "#e11d48", normalRange: { min: 50, max: 75 } },
+  hrv: { color: "#8b5cf6" },
+  spo2: { color: "#0891b2", normalRange: { min: 95, max: 100 } },
+  respiratory_rate: { color: "#64748b", normalRange: { min: 12, max: 20 } },
+  deep_sleep: { color: "#4338ca" },
+  rem_sleep: { color: "#7c3aed" },
 };
+
+const RANGES = [
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+  { value: "90", label: "3 months" },
+  { value: "365", label: "1 year" },
+  { value: "all", label: "All" },
+];
+
 
 const HealthMetrics = () => {
   const { user } = useAuth();
   const [metrics, setMetrics] = useState<HealthMetric[]>([]);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState("30");
 
   const fetchMetrics = async () => {
     if (!user) return;
@@ -87,17 +106,28 @@ const HealthMetrics = () => {
     }
   };
 
-  const groupedMetrics = METRIC_TYPES.reduce((acc, mt) => {
-    acc[mt.value] = metrics.filter((m) => m.metric_type === mt.value);
+  const rangeMetrics = (() => {
+    if (range === "all") return metrics;
+    const cutoff = subDays(new Date(), Number(range));
+    return metrics.filter((m) => new Date(m.recorded_at) >= cutoff);
+  })();
+
+  const groupedMetrics = ALL_METRIC_TYPES.reduce((acc, mt) => {
+    acc[mt.value] = rangeMetrics.filter((m) => m.metric_type === mt.value);
     return acc;
   }, {} as Record<string, HealthMetric[]>);
+
+  const chartTypes = ALL_METRIC_TYPES.filter(
+    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0 || METRIC_TYPES.some((m) => m.value === mt.value),
+  );
 
   const todayStr = format(new Date(), "yyyy-MM-dd");
   const todayMetrics = metrics.filter((m) => m.recorded_at.startsWith(todayStr));
 
-  const recentMetrics = metrics.slice(0, 10);
+  const recentMetrics = rangeMetrics.slice(0, 100);
 
-  const getMetricInfo = (type: string) => METRIC_TYPES.find((m) => m.value === type);
+  const getMetricInfo = (type: string) => ALL_METRIC_TYPES.find((m) => m.value === type);
+
 
   return (
     <div className="space-y-6">
@@ -138,6 +168,20 @@ const HealthMetrics = () => {
         </CardContent>
       </Card>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground mr-1">Period:</span>
+        {RANGES.map((r) => (
+          <Button
+            key={r.value}
+            size="sm"
+            variant={range === r.value ? "default" : "outline"}
+            onClick={() => setRange(r.value)}
+          >
+            {r.label}
+          </Button>
+        ))}
+      </div>
+
       <Tabs defaultValue="charts">
         <TabsList>
           <TabsTrigger value="charts">📊 Charts</TabsTrigger>
@@ -149,7 +193,7 @@ const HealthMetrics = () => {
             <p className="text-muted-foreground text-center py-8">Loading...</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {METRIC_TYPES.map((mt) => {
+              {chartTypes.map((mt) => {
                 const data = groupedMetrics[mt.value] || [];
                 const config = CHART_CONFIGS[mt.value];
                 return (

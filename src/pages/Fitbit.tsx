@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { Link } from "react-router-dom";
 
 interface TokenRow {
   user_id: string;
@@ -60,12 +61,14 @@ const Fitbit = () => {
     }
   };
 
-  const sync = async () => {
+  const sync = async (days: number) => {
     setBusy("sync");
     try {
-      const { data, error } = await supabase.functions.invoke("google-health-sync", { body: {} });
+      const { data, error } = await supabase.functions.invoke("google-health-sync", { body: { days } });
       if (error) throw error;
-      toast.success(`Synced ${data?.results?.[0]?.inserted ?? 0} new metrics`);
+      const res = data?.results?.[0];
+      if (res?.error) throw new Error("Sync failed on the device API");
+      toast.success(`Synced ${res?.inserted ?? 0} readings from the last ${days} days`);
       await load();
     } catch (e: any) {
       toast.error(e.message ?? "Sync failed");
@@ -73,6 +76,7 @@ const Fitbit = () => {
       setBusy(null);
     }
   };
+
 
   const disconnect = async () => {
     if (!user) return;
@@ -114,16 +118,26 @@ const Fitbit = () => {
               <p className="text-xs text-muted-foreground">Scopes: {token.scope}</p>
             )}
             <div className="flex flex-wrap gap-2 pt-2">
-              <Button onClick={sync} disabled={busy !== null}>
+              <Button onClick={() => sync(30)} disabled={busy !== null}>
                 {busy === "sync" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
-                Sync now
+                Sync now (30 days)
               </Button>
+              <Button variant="secondary" onClick={() => sync(365)} disabled={busy !== null}>
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Full history (1 year)
+              </Button>
+
               <Button variant="outline" onClick={disconnect} disabled={busy !== null}>
                 {busy === "disconnect" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Unplug className="w-4 h-4 mr-2" />}
                 Disconnect
               </Button>
             </div>
+            <p className="text-sm text-muted-foreground pt-1">
+              Synced data (steps, distance, active zone minutes, resting heart rate, HRV, SpO₂, breathing rate, sleep &amp; deep/REM sleep, weight) appears on{" "}
+              <Link to="/health-metrics" className="text-primary underline">Health Metrics</Link>.
+            </p>
           </div>
+
         ) : (
           <div className="flex flex-col items-center justify-center text-center min-h-[260px]">
             <Watch className="w-12 h-12 text-muted-foreground/40 mb-4" />

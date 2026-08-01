@@ -50,7 +50,17 @@ const METRIC_DISPLAY: Record<string, { icon: string; label: string }> = {
   stress: { icon: "🧠", label: "Stress" },
   sleep_hours: { icon: "😴", label: "Sleep" },
   water_intake: { icon: "💧", label: "Water" },
+  steps: { icon: "👟", label: "Steps" },
+  distance: { icon: "📍", label: "Distance" },
+  active_zone_minutes: { icon: "🔥", label: "Active Zone Min" },
+  resting_heart_rate: { icon: "💓", label: "Resting HR" },
+  hrv: { icon: "📈", label: "HRV" },
+  spo2: { icon: "🫁", label: "SpO₂" },
+  respiratory_rate: { icon: "🌬️", label: "Breathing Rate" },
+  deep_sleep: { icon: "🌙", label: "Deep Sleep" },
+  rem_sleep: { icon: "💤", label: "REM Sleep" },
 };
+
 
 const Dashboard = () => {
   const { user } = useAuth();
