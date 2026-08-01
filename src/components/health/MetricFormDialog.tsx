@@ -122,5 +122,5 @@ const MetricFormDialog = ({ onSubmit }: MetricFormDialogProps) => {
   );
 };
 
-export { METRIC_TYPES };
+export { METRIC_TYPES, DEVICE_METRIC_TYPES, ALL_METRIC_TYPES };
 export default MetricFormDialog;
