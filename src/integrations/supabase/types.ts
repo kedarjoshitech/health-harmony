@@ -400,6 +400,60 @@ export type Database = {
         }
         Relationships: []
       }
+      pain_logs: {
+        Row: {
+          action_taken: string[]
+          body_part: string
+          created_at: string
+          duration_minutes: number | null
+          id: string
+          medication: string | null
+          notes: string | null
+          occurred_at: string
+          pain_level: number
+          pain_type: string | null
+          relief_level: number | null
+          side: string | null
+          triggers: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action_taken?: string[]
+          body_part: string
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          medication?: string | null
+          notes?: string | null
+          occurred_at?: string
+          pain_level: number
+          pain_type?: string | null
+          relief_level?: number | null
+          side?: string | null
+          triggers?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_taken?: string[]
+          body_part?: string
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          medication?: string | null
+          notes?: string | null
+          occurred_at?: string
+          pain_level?: number
+          pain_type?: string | null
+          relief_level?: number | null
+          side?: string | null
+          triggers?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       personal_records: {
         Row: {
           achieved_at: string
