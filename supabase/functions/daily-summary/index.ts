@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendToSubscriptions } from "../_shared/webpush.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,23 +101,13 @@ Deno.serve(async (req) => {
       const allDone = waterPct >= 100 && habitsDone === habitsTotal && suppDone === suppTotal;
       const title = allDone ? `🏆 Perfect day, ${name}!` : `🌙 Daily summary, ${name}`;
       const body = `💧 Water ${waterTotal}/${waterGoal}ml (${waterPct}%) · 🎯 Habits ${habitsDone}/${habitsTotal} · 💊 Supplements ${suppDone}/${suppTotal}`;
-      const payload = JSON.stringify({ title, body, tag: `daily-summary-${today}`, url: "/" });
-
-      for (const sub of subs) {
-        try {
-          const res = await fetch(sub.endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", TTL: "86400" },
-            body: payload,
-          });
-          if (res.status === 410) {
-            await supabase.from("push_subscriptions").delete().eq("id", sub.id);
-          }
-          sent++;
-        } catch (e) {
-          console.error("daily-summary push error:", e);
-        }
-      }
+      const pushRes = await sendToSubscriptions(supabase, subs, {
+        title,
+        body,
+        tag: `daily-summary-${today}`,
+        url: "/",
+      });
+      sent += pushRes.sent;
     }
 
     return new Response(JSON.stringify({ sent }), {

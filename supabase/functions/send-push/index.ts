@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendToSubscriptions } from "../_shared/webpush.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,27 +59,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    const payload = JSON.stringify({ title, body, tag, url });
-    let sent = 0;
-    let failed = 0;
-
-    for (const sub of subscriptions) {
-      try {
-        const res = await fetch(sub.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", TTL: "86400" },
-          body: payload,
-        });
-        if (res.status === 410) {
-          await supabase.from("push_subscriptions").delete().eq("id", sub.id);
-        }
-        if (res.ok) sent++;
-        else failed++;
-      } catch (e) {
-        console.error("send-push error:", e);
-        failed++;
-      }
-    }
+    const { sent, failed } = await sendToSubscriptions(supabase, subscriptions, {
+      title,
+      body,
+      tag,
+      url,
+    });
 
     return new Response(JSON.stringify({ sent, failed }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
