@@ -1,5 +1,9 @@
 import { Bell, Globe, Moon, Shield, Sun } from "lucide-react";
+import { useState } from "react";
 import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -34,6 +38,31 @@ export const AppPreferencesCard = ({
 }: AppPreferencesCardProps) => {
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
+  const [testing, setTesting] = useState(false);
+
+  const sendTestNotification = async () => {
+    setTesting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-push", {
+        body: {
+          title: "🔔 Test notification",
+          body: "Reminders are working on this device.",
+          tag: "test",
+          url: "/",
+        },
+      });
+      if (error) throw error;
+      if (!data?.sent) {
+        toast.error("No device registered yet — allow notifications first.");
+      } else {
+        toast.success("Test notification sent!");
+      }
+    } catch {
+      toast.error("Could not send the test notification.");
+    } finally {
+      setTesting(false);
+    }
+  };
 
   return (
     <Card>
@@ -67,6 +96,10 @@ export const AppPreferencesCard = ({
           </div>
           <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
         </div>
+
+        <Button variant="outline" size="sm" onClick={sendTestNotification} disabled={testing}>
+          {testing ? "Sending…" : "Send test notification"}
+        </Button>
 
         {/* K-Glim Escalation */}
         <div className="flex items-center justify-between">

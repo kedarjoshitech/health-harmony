@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
-const VAPID_PUBLIC_KEY = "BMG4gRte4EciZBgQ2n2K6qoSQBhKg3g8dRFm0-qTq6bJHTVvGF6dx6oTws1YTcCNaY2Ep1MCvt2uLyvI-zvSi6A";
+const VAPID_PUBLIC_KEY = "BI7sYsCGMhLJvCnx1eGQYqLGSaj8XAouITDkp-NwHXbuCJPMG7yGJgZou4PJ0xJ4psKHLoEoS8RtvxtwHV24LYA";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -42,6 +42,47 @@ export function PushPermissionBanner() {
       setDismissed(true);
     }
   }, []);
+
+  // If permission is already granted, make sure a valid subscription for the
+  // current server key exists (keys rotate; old subscriptions stop working).
+  useEffect(() => {
+    if (!user || permState !== "granted") return;
+    (async () => {
+      try {
+        const registration = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        const currentKey = btoa(
+          String.fromCharCode(...new Uint8Array(subscription?.options?.applicationServerKey ?? new ArrayBuffer(0))),
+        )
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/, "");
+        if (subscription && currentKey !== VAPID_PUBLIC_KEY) {
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+          });
+        }
+        const subJson = subscription.toJSON();
+        await supabase.from("push_subscriptions").upsert(
+          {
+            user_id: user.id,
+            endpoint: subJson.endpoint!,
+            p256dh: subJson.keys!.p256dh!,
+            auth: subJson.keys!.auth!,
+          },
+          { onConflict: "user_id,endpoint" },
+        );
+      } catch (e) {
+        console.error("Push re-subscription failed:", e);
+      }
+    })();
+  }, [user, permState]);
 
   const subscribe = async () => {
     if (!user) return;
