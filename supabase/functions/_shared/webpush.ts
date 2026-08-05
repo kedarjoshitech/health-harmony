@@ -3,8 +3,14 @@
 // must carry a VAPID JWT and an encrypted body.
 import webpush from "npm:web-push@3.6.7";
 
-const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
-const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
+// Keys may be stored with standard-base64 chars or padding; web-push requires
+// URL-safe base64 without "=".
+function normalizeKey(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/\s/g, "").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+const VAPID_PUBLIC_KEY = normalizeKey(Deno.env.get("VAPID_PUBLIC_KEY"));
+const VAPID_PRIVATE_KEY = normalizeKey(Deno.env.get("VAPID_PRIVATE_KEY"));
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:health@lovable.app";
 
 let configured = false;
