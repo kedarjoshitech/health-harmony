@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendToSubscriptions } from "../_shared/webpush.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -91,12 +92,12 @@ Deno.serve(async (req) => {
       const percent = Math.round((totalMl / setting.daily_goal_ml) * 100);
       const quote = quotes[Math.floor(Math.random() * quotes.length)];
 
-      const payload = JSON.stringify({
+      const payload = {
         title: quote,
         body: `${totalMl}ml / ${setting.daily_goal_ml}ml (${percent}%) — ${remaining}ml to go!`,
         tag: "water-reminder",
         url: "/water",
-      });
+      };
 
       const { data: subscriptions } = await supabase
         .from("push_subscriptions")
@@ -105,21 +106,8 @@ Deno.serve(async (req) => {
 
       if (!subscriptions || subscriptions.length === 0) { skipped++; continue; }
 
-      for (const sub of subscriptions) {
-        try {
-          const res = await fetch(sub.endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", TTL: "86400" },
-            body: payload,
-          });
-          if (res.status === 410) {
-            await supabase.from("push_subscriptions").delete().eq("id", sub.id);
-          }
-          sent++;
-        } catch (e) {
-          console.error("water-reminder push error:", e);
-        }
-      }
+      const pushRes = await sendToSubscriptions(supabase, subscriptions, payload);
+      sent += pushRes.sent;
     }
 
     return new Response(JSON.stringify({ time: currentTimeStr, sent, skipped }), {

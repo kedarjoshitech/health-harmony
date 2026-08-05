@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendToSubscriptions } from "../_shared/webpush.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -99,28 +100,13 @@ Deno.serve(async (req) => {
 
       if (!subscriptions || subscriptions.length === 0) { skipped++; continue; }
 
-      const payload = JSON.stringify({
+      const res = await sendToSubscriptions(supabase, subscriptions, {
         title,
         body: notifBody,
         tag: `kglim-dinner-${level}`,
         url: "/supplements",
       });
-
-      for (const sub of subscriptions) {
-        try {
-          const res = await fetch(sub.endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", TTL: "86400" },
-            body: payload,
-          });
-          if (res.status === 410) {
-            await supabase.from("push_subscriptions").delete().eq("id", sub.id);
-          }
-          sent++;
-        } catch (e) {
-          console.error("kglim-escalation push error:", e);
-        }
-      }
+      sent += res.sent;
     }
 
     return new Response(JSON.stringify({ sent, skipped, level }), {
