@@ -230,7 +230,22 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   ${prRows ? `<h3>Strength Personal Records</h3>
     <table><tr><th>Exercise</th><th>Group</th><th>Est. 1RM</th><th>Set</th><th>Date</th></tr>${prRows}</table>` : ""}
 
+  <h2>Habit Consistency</h2>
+  ${habitRows ? `<table>
+    <tr><th>Habit</th><th>Category</th><th>Days Completed</th><th>Total Count</th><th>Consistency</th></tr>
+    ${habitRows}
+  </table>` : "<p>No active habits.</p>"}
+
+  <h2>Pain & Arthritis Episodes</h2>
+  ${painLogs.length ? `<div class="summary">
+    <div class="stat"><div class="val">${painLogs.length}</div><div class="lbl">Episodes logged</div></div>
+    <div class="stat"><div class="val">${painDays}</div><div class="lbl">Days with pain</div></div>
+    <div class="stat"><div class="val">${avgPain}/10</div><div class="lbl">Avg pain level</div></div>
+  </div>
+  <table><tr><th>Date / Time</th><th>Body Part</th><th>Level</th><th>Type</th><th>Action Taken</th><th>Medication</th><th>Relief</th></tr>${painRows}</table>` : "<p>No pain episodes recorded in this window.</p>"}
+
   ${recentReadingsByType ? `<h2>Detailed Readings (most recent 12 per metric)</h2>${recentReadingsByType}` : ""}
+
 
   <div class="footer">
     This report is generated from self-tracked data in the Health n Harmony app. It is for informational use during clinical consultation and is not a medical diagnosis.
