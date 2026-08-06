@@ -31,7 +31,12 @@ const DEVICE_METRIC_TYPES = [
   { value: "respiratory_rate", label: "Respiratory Rate", unit: "br/min", icon: "🌬️" },
   { value: "deep_sleep", label: "Deep Sleep", unit: "min", icon: "🌙" },
   { value: "rem_sleep", label: "REM Sleep", unit: "min", icon: "💤" },
+  { value: "calories_burned", label: "Calories Burned", unit: "kcal", icon: "🔥" },
+  { value: "exercise_minutes", label: "Exercise Minutes", unit: "min", icon: "🏃" },
+  { value: "workout_sessions", label: "Workouts", unit: "sessions", icon: "🏋️" },
+  { value: "skin_temperature", label: "Skin Temperature", unit: "°C", icon: "🌡️" },
 ];
+
 
 const ALL_METRIC_TYPES = [...METRIC_TYPES, ...DEVICE_METRIC_TYPES];
 
