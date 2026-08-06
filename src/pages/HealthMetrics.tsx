@@ -42,7 +42,12 @@ const CHART_CONFIGS: Record<string, { color: string; normalRange?: { min: number
   respiratory_rate: { color: "#64748b", normalRange: { min: 12, max: 20 } },
   deep_sleep: { color: "#4338ca" },
   rem_sleep: { color: "#7c3aed" },
+  calories_burned: { color: "#ea580c" },
+  exercise_minutes: { color: "#22c55e" },
+  workout_sessions: { color: "#a855f7" },
+  skin_temperature: { color: "#f43f5e" },
 };
+
 
 const RANGES = [
   { value: "7", label: "7 days" },

@@ -211,6 +211,70 @@ async function syncUser(admin: any, row: any, days: number) {
   }
   for (const [day, { kg }] of weightByDay) push("weight", day, kg, "kg");
 
+  // ---- Calories burned ------------------------------------------------------
+  // The API has shipped a few names for this type; try each and keep the first
+  // that returns data.
+  const readEnergy = (o: any) =>
+    Number(o?.energy?.kilocalories ?? o?.kilocalories ?? o?.calories ?? o?.energyKilocalories ?? NaN);
+
+  for (const [dataType, field, filterField] of [
+    ["total-calories-burned", "totalCaloriesBurned", "total_calories_burned"],
+    ["calories-burned", "caloriesBurned", "calories_burned"],
+    ["active-calories-burned", "activeCaloriesBurned", "active_calories_burned"],
+  ] as const) {
+    const map = await sumByDay(dataType, field, filterField, readEnergy);
+    if (map.size) {
+      for (const [day, v] of map) if (v > 0) push("calories_burned", day, v, "kcal");
+      break;
+    }
+  }
+
+  // ---- Workouts / exercise sessions ----------------------------------------
+  for (const [dataType, field, filterField] of [
+    ["activity", "activity", "activity"],
+    ["exercise-session", "exerciseSession", "exercise_session"],
+    ["workout", "workout", "workout"],
+  ] as const) {
+    const count = new Map<string, number>();
+    const mins = new Map<string, number>();
+    const filter = `${filterField}.interval.start_time >= "${startTime}"`;
+    for await (const dp of allPoints(token, dataType, filter)) {
+      const o = dp?.[field];
+      if (!o?.interval?.startTime) continue;
+      const day = civilDay(o.interval.civilStartTime, o.interval.startTime, o.interval.startUtcOffset);
+      const duration = o.interval.endTime
+        ? (new Date(o.interval.endTime).getTime() - new Date(o.interval.startTime).getTime()) / 60000
+        : 0;
+      count.set(day, (count.get(day) || 0) + 1);
+      if (duration > 0) mins.set(day, (mins.get(day) || 0) + duration);
+    }
+    if (count.size) {
+      for (const [day, v] of count) push("workout_sessions", day, v, "sessions");
+      for (const [day, v] of mins) if (v > 0) push("exercise_minutes", day, v, "min");
+      break;
+    }
+  }
+
+  // ---- Skin temperature (nightly variation) --------------------------------
+  await daily("daily-skin-temperature", "dailySkinTemperature", "daily_skin_temperature",
+    (o) => Number(o.temperatureVariationCelsius ?? o.averageTemperatureCelsius ?? NaN),
+    "skin_temperature", "°C");
+
+  // ---- Hydration logged in the Fitbit app ----------------------------------
+  for (const [dataType, field, filterField] of [
+    ["hydration", "hydration", "hydration"],
+    ["water", "water", "water"],
+  ] as const) {
+    const map = await sumByDay(dataType, field, filterField, (o) =>
+      Number(o?.milliliters ?? o?.volume?.milliliters ?? NaN) / 1000,
+    );
+    if (map.size) {
+      for (const [day, v] of map) if (v > 0) push("water_intake", day, v, "L");
+      break;
+    }
+  }
+
+
   // ---- Upsert (deduplicated on the conflict key) ---------------------------
   let upserted = 0;
   const dedup = new Map<string, Metric & { user_id: string }>();
