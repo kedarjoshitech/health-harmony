@@ -39,7 +39,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   const startTs = `${start}T00:00:00`;
   const endTs = `${end}T23:59:59`;
 
-  const [profileRes, metricsRes, suppsRes, suppLogsRes, foodRes, waterRes, sessionsRes, prsRes] = await Promise.all([
+  const [profileRes, metricsRes, suppsRes, suppLogsRes, foodRes, waterRes, sessionsRes, prsRes, habitsRes, habitLogsRes, painRes] = await Promise.all([
     supabase.from("profiles").select("display_name,age,gender,height_cm,weight_kg,health_conditions,dietary_goals").eq("user_id", userId).maybeSingle(),
     supabase.from("health_metrics").select("metric_type,value,unit,recorded_at,notes").eq("user_id", userId).gte("recorded_at", startTs).lte("recorded_at", endTs).order("recorded_at"),
     supabase.from("supplements").select("id,name,dosage,unit").eq("user_id", userId).eq("is_active", true),
@@ -48,6 +48,9 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
     supabase.from("water_logs").select("logged_at,amount_ml").eq("user_id", userId).gte("logged_at", startTs).lte("logged_at", endTs),
     supabase.from("workout_sessions").select("name,started_at,duration_minutes").eq("user_id", userId).gte("started_at", startTs).lte("started_at", endTs).not("ended_at", "is", null),
     supabase.from("personal_records").select("value,reps,weight_kg,achieved_at,exercises(name,muscle_group)").eq("user_id", userId).eq("record_type", "est_1rm").order("value", { ascending: false }).limit(10),
+    supabase.from("habits").select("id,name,category,target_count").eq("user_id", userId).eq("is_active", true),
+    supabase.from("habit_logs").select("habit_id,logged_date,count").eq("user_id", userId).gte("logged_date", start).lte("logged_date", end),
+    supabase.from("pain_logs").select("occurred_at,body_part,side,pain_level,pain_type,medication,action_taken,relief_level").eq("user_id", userId).gte("occurred_at", startTs).lte("occurred_at", endTs).order("occurred_at", { ascending: false }),
   ]);
 
   const profile: any = profileRes.data || {};
@@ -58,6 +61,10 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   const water = (waterRes.data || []) as any[];
   const sessions = (sessionsRes.data || []) as any[];
   const prs = (prsRes.data || []) as any[];
+  const habits = (habitsRes.data || []) as any[];
+  const habitLogs = (habitLogsRes.data || []) as any[];
+  const painLogs = (painRes.data || []) as any[];
+
 
   // Metrics summary
   const metricsByType = new Map<string, any[]>();
