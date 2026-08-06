@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     if (profErr) throw profErr;
 
     let sent = 0;
-    const TARGET_HOUR = 21;
+    const TARGET_HOUR = 23;
 
     for (const p of profiles || []) {
       const tz = p.timezone || "Asia/Kolkata";
@@ -83,6 +83,13 @@ Deno.serve(async (req) => {
           supabase.from("supplement_logs").select("id, status").eq("user_id", p.user_id).gte("taken_at", dayStart).lte("taken_at", dayEnd).eq("status", "taken"),
         ]);
 
+      const { data: foodLogs } = await supabase
+        .from("food_logs")
+        .select("meal_type, calories, protein_g")
+        .eq("user_id", p.user_id)
+        .gte("consumed_at", dayStart)
+        .lte("consumed_at", dayEnd);
+
       const waterTotal = (waterRes.data || []).reduce((s, r: any) => s + (r.amount_ml || 0), 0);
       const waterGoal = settingsRes.data?.daily_goal_ml || 3000;
       const waterPct = Math.round((waterTotal / waterGoal) * 100);
@@ -100,7 +107,14 @@ Deno.serve(async (req) => {
       const name = (p.display_name || "there").split(" ")[0];
       const allDone = waterPct >= 100 && habitsDone === habitsTotal && suppDone === suppTotal;
       const title = allDone ? `🏆 Perfect day, ${name}!` : `🌙 Daily summary, ${name}`;
-      const body = `💧 Water ${waterTotal}/${waterGoal}ml (${waterPct}%) · 🎯 Habits ${habitsDone}/${habitsTotal} · 💊 Supplements ${suppDone}/${suppTotal}`;
+      const meals = new Set((foodLogs || []).map((f: { meal_type: string }) => f.meal_type));
+      const kcal = Math.round((foodLogs || []).reduce((s: number, f: { calories: number | null }) => s + (f.calories || 0), 0));
+      const protein = Math.round((foodLogs || []).reduce((s: number, f: { protein_g: number | null }) => s + (f.protein_g || 0), 0));
+      const missing = ["breakfast", "lunch", "dinner", "fruit", "protein_shake"].filter((m) => !meals.has(m));
+      const foodLine = (foodLogs?.length || 0) === 0
+        ? "🍽️ No food logged today"
+        : `🍽️ ${foodLogs!.length} entries · ${kcal} kcal · ${protein}g protein${missing.length ? ` · missing: ${missing.join(", ").replace(/_/g, " ")}` : ""}`;
+      const body = `💧 Water ${waterTotal}/${waterGoal}ml (${waterPct}%) · 💊 Supplements ${suppDone}/${suppTotal} · 🎯 Habits ${habitsDone}/${habitsTotal}\n${foodLine}`;
       const pushRes = await sendToSubscriptions(supabase, subs, {
         title,
         body,
