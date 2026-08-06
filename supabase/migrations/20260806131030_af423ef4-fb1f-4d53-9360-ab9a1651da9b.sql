@@ -1,0 +1,1 @@
+SELECT cron.unschedule('log-reminders-every-15-min');
