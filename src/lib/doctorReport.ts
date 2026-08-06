@@ -128,6 +128,27 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   const totalMinutes = sessions.reduce((s, w) => s + (w.duration_minutes || 0), 0);
   const prRows = prs.map((p) => `<tr><td>${p.exercises?.name || "—"}</td><td class="muted">${p.exercises?.muscle_group || ""}</td><td>${r(Number(p.value))} kg est. 1RM</td><td>${p.weight_kg}kg × ${p.reps}</td><td>${format(new Date(p.achieved_at), "MMM d")}</td></tr>`).join("");
 
+  // Habits
+  const habitRows = habits.map((h) => {
+    const logs = habitLogs.filter((l) => l.habit_id === h.id);
+    const daysDone = new Set(logs.map((l) => l.logged_date)).size;
+    const totalCount = logs.reduce((s, l) => s + (l.count || 1), 0);
+    return `<tr><td>${h.name}</td><td class="muted">${h.category || ""}</td><td>${daysDone} / ${totalDays}</td><td>${totalCount}</td><td>${Math.round((daysDone / totalDays) * 100)}%</td></tr>`;
+  }).join("");
+
+  // Pain episodes
+  const painRows = painLogs.slice(0, 40).map((p) => `<tr>
+    <td>${format(new Date(p.occurred_at), "MMM d, HH:mm")}</td>
+    <td>${p.body_part}${p.side ? ` (${p.side})` : ""}</td>
+    <td>${p.pain_level}/10</td>
+    <td>${p.pain_type || "—"}</td>
+    <td>${(p.action_taken || []).join(", ") || "—"}</td>
+    <td>${p.medication || "—"}</td>
+    <td>${p.relief_level != null ? `${p.relief_level}/10` : "—"}</td>
+  </tr>`).join("");
+  const avgPain = painLogs.length ? r(avg(painLogs.map((p) => Number(p.pain_level)))) : 0;
+  const painDays = new Set(painLogs.map((p) => p.occurred_at.slice(0, 10))).size;
+
   const conditions = (profile.health_conditions || []).join(", ") || "None recorded";
   const goals = (profile.dietary_goals || []).join(", ") || "—";
 
