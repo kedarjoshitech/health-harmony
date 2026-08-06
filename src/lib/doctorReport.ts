@@ -13,8 +13,22 @@ const METRIC_LABELS: Record<string, { label: string; unit: string; normal: strin
   energy: { label: "Energy", unit: "/10", normal: "5–10" },
   stress: { label: "Stress", unit: "/10", normal: "1–5" },
   sleep_hours: { label: "Sleep", unit: "hours", normal: "7–9" },
-  water_intake: { label: "Water (manual)", unit: "ml", normal: ">2000" },
+  water_intake: { label: "Water", unit: "L", normal: ">2.5" },
+  steps: { label: "Steps", unit: "steps", normal: ">8000" },
+  distance: { label: "Distance", unit: "km", normal: "—" },
+  active_zone_minutes: { label: "Active Zone Minutes", unit: "min", normal: ">22/day" },
+  resting_heart_rate: { label: "Resting Heart Rate", unit: "bpm", normal: "50–75" },
+  hrv: { label: "Heart Rate Variability", unit: "ms", normal: "—" },
+  spo2: { label: "Blood Oxygen (SpO₂)", unit: "%", normal: "95–100" },
+  respiratory_rate: { label: "Respiratory Rate", unit: "br/min", normal: "12–20" },
+  deep_sleep: { label: "Deep Sleep", unit: "min", normal: "60–110" },
+  rem_sleep: { label: "REM Sleep", unit: "min", normal: "90–120" },
+  calories_burned: { label: "Calories Burned", unit: "kcal", normal: "—" },
+  exercise_minutes: { label: "Exercise Minutes", unit: "min", normal: ">30/day" },
+  workout_sessions: { label: "Device Workouts", unit: "sessions", normal: "—" },
+  skin_temperature: { label: "Skin Temperature Variation", unit: "°C", normal: "±1" },
 };
+
 
 function avg(arr: number[]) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
 function r(n: number, d = 1) { return Math.round(n * 10 ** d) / 10 ** d; }
