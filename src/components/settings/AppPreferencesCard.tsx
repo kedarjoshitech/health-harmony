@@ -1,5 +1,5 @@
 import { Bell, Globe, Moon, Shield, Sun } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,26 @@ export const AppPreferencesCard = ({
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
   const [testing, setTesting] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState({
+    permission: "unsupported" as string,
+    subscribed: false,
+    standalone: false,
+  });
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+    const permission = "Notification" in window ? Notification.permission : "unsupported";
+    setDeviceStatus({ permission, subscribed: false, standalone });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then(async (reg) => {
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        setDeviceStatus((s) => ({ ...s, subscribed: !!sub }));
+      });
+    }
+  }, []);
+
 
   const sendTestNotification = async () => {
     setTesting(true);
