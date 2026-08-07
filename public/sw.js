@@ -12,8 +12,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Health Reminder';
   const options = {
     body: data.body || 'Time to check your health tasks!',
-    icon: '/favicon.ico',
-    badge: '/favicon.ico',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     tag: data.tag || 'health-reminder',
     data: { url: data.url || '/' },
     vibrate: [200, 100, 200],

@@ -1,5 +1,5 @@
 import { Bell, Globe, Moon, Shield, Sun } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,26 @@ export const AppPreferencesCard = ({
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
   const [testing, setTesting] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState({
+    permission: "unsupported" as string,
+    subscribed: false,
+    standalone: false,
+  });
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+    const permission = "Notification" in window ? Notification.permission : "unsupported";
+    setDeviceStatus({ permission, subscribed: false, standalone });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then(async (reg) => {
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        setDeviceStatus((s) => ({ ...s, subscribed: !!sub }));
+      });
+    }
+  }, []);
+
 
   const sendTestNotification = async () => {
     setTesting(true);
@@ -97,9 +117,25 @@ export const AppPreferencesCard = ({
           <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
         </div>
 
-        <Button variant="outline" size="sm" onClick={sendTestNotification} disabled={testing}>
-          {testing ? "Sending…" : "Send test notification"}
-        </Button>
+        {/* Device notification status */}
+        <div className="rounded-lg border border-border p-3 space-y-2">
+          <p className="text-xs font-medium text-foreground">This device</p>
+          <p className="text-xs text-muted-foreground">
+            Permission: <span className="font-medium text-foreground">{deviceStatus.permission}</span> ·
+            {" "}Subscription: <span className="font-medium text-foreground">{deviceStatus.subscribed ? "active" : "none"}</span> ·
+            {" "}Installed: <span className="font-medium text-foreground">{deviceStatus.standalone ? "yes" : "no"}</span>
+          </p>
+          {!deviceStatus.standalone && (
+            <p className="text-xs text-muted-foreground">
+              For reliable reminders on your phone, open the browser menu and choose
+              {" "}<strong>Add to Home Screen / Install app</strong>, then open the app from that icon and enable notifications.
+            </p>
+          )}
+          <Button variant="outline" size="sm" onClick={sendTestNotification} disabled={testing}>
+            {testing ? "Sending…" : "Send test notification"}
+          </Button>
+        </div>
+
 
         {/* K-Glim Escalation */}
         <div className="flex items-center justify-between">
