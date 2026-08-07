@@ -97,9 +97,25 @@ export const AppPreferencesCard = ({
           <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
         </div>
 
-        <Button variant="outline" size="sm" onClick={sendTestNotification} disabled={testing}>
-          {testing ? "Sending…" : "Send test notification"}
-        </Button>
+        {/* Device notification status */}
+        <div className="rounded-lg border border-border p-3 space-y-2">
+          <p className="text-xs font-medium text-foreground">This device</p>
+          <p className="text-xs text-muted-foreground">
+            Permission: <span className="font-medium text-foreground">{deviceStatus.permission}</span> ·
+            {" "}Subscription: <span className="font-medium text-foreground">{deviceStatus.subscribed ? "active" : "none"}</span> ·
+            {" "}Installed: <span className="font-medium text-foreground">{deviceStatus.standalone ? "yes" : "no"}</span>
+          </p>
+          {!deviceStatus.standalone && (
+            <p className="text-xs text-muted-foreground">
+              For reliable reminders on your phone, open the browser menu and choose
+              {" "}<strong>Add to Home Screen / Install app</strong>, then open the app from that icon and enable notifications.
+            </p>
+          )}
+          <Button variant="outline" size="sm" onClick={sendTestNotification} disabled={testing}>
+            {testing ? "Sending…" : "Send test notification"}
+          </Button>
+        </div>
+
 
         {/* K-Glim Escalation */}
         <div className="flex items-center justify-between">
