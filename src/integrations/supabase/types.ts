@@ -188,6 +188,84 @@ export type Database = {
         }
         Relationships: []
       }
+      glucose_readings: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          recorded_at: string
+          source: string
+          trend: string | null
+          user_id: string
+          value_mgdl: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          recorded_at: string
+          source?: string
+          trend?: string | null
+          user_id: string
+          value_mgdl: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          recorded_at?: string
+          source?: string
+          trend?: string | null
+          user_id?: string
+          value_mgdl?: number
+        }
+        Relationships: []
+      }
+      glucose_settings: {
+        Row: {
+          alerts_enabled: boolean
+          created_at: string
+          high_threshold: number
+          id: string
+          last_alert_at: string | null
+          last_sync_at: string | null
+          libre_enabled: boolean
+          low_threshold: number
+          target_high: number
+          target_low: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          alerts_enabled?: boolean
+          created_at?: string
+          high_threshold?: number
+          id?: string
+          last_alert_at?: string | null
+          last_sync_at?: string | null
+          libre_enabled?: boolean
+          low_threshold?: number
+          target_high?: number
+          target_low?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alerts_enabled?: boolean
+          created_at?: string
+          high_threshold?: number
+          id?: string
+          last_alert_at?: string | null
+          last_sync_at?: string | null
+          libre_enabled?: boolean
+          low_threshold?: number
+          target_high?: number
+          target_low?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           category: string
