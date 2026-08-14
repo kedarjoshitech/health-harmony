@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
     for (const s of settingsRows) {
       const rows = points
         .map((p) => {
-          const recorded_at = parseLluTimestamp(p.FactoryTimestamp ? p.Timestamp : p.Timestamp);
+          const recorded_at = parseLluTimestamp(p.Timestamp);
           const value = Number(p.ValueInMgPerDl ?? p.Value);
           if (!recorded_at || !Number.isFinite(value) || value <= 0) return null;
           return {
