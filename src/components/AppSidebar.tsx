@@ -1,6 +1,6 @@
 import { 
   LayoutDashboard, ListChecks, Pill, HeartPulse, Watch, 
-  Target, BarChart3, FileText, Settings, Heart, Droplets, Dumbbell, Utensils, Activity
+  Target, BarChart3, FileText, Settings, Heart, Droplets, Dumbbell, Utensils, Activity, Droplet
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -23,6 +23,7 @@ const mainNav = [
   { title: "Habits", url: "/habits", icon: ListChecks },
   { title: "Food", url: "/food", icon: Utensils },
   { title: "Supplements", url: "/supplements", icon: Pill },
+  { title: "Glucose (CGM)", url: "/glucose", icon: Droplet },
   { title: "Health Metrics", url: "/health-metrics", icon: HeartPulse },
   { title: "Fitbit", url: "/fitbit", icon: Watch },
   { title: "Water", url: "/water", icon: Droplets },

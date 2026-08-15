@@ -4,7 +4,7 @@ import { NavLink } from "@/components/NavLink";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   LayoutDashboard, ListChecks, Utensils, Droplets, Pill, Settings,
-  MoreHorizontal, HeartPulse, Watch, Dumbbell, Target, BarChart3, FileText, Activity,
+  MoreHorizontal, HeartPulse, Droplet, Watch, Dumbbell, Target, BarChart3, FileText, Activity,
 } from "lucide-react";
 
 const tabs = [
@@ -16,6 +16,7 @@ const tabs = [
 ];
 
 const moreLinks = [
+  { title: "Glucose (CGM)", url: "/glucose", icon: Droplet },
   { title: "Health Metrics", url: "/health-metrics", icon: HeartPulse },
   { title: "Fitbit Sync", url: "/fitbit", icon: Watch },
   { title: "Pain & Arthritis", url: "/pain", icon: Activity },

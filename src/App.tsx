@@ -19,6 +19,7 @@ import Water from "./pages/Water";
 import Gym from "./pages/Gym";
 import Food from "./pages/Food";
 import Pain from "./pages/Pain";
+import Glucose from "./pages/Glucose";
 import SettingsPage from "./pages/Settings";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -64,6 +65,7 @@ const App = () => (
                       <Route path="/gym" element={<Gym />} />
                       <Route path="/food" element={<Food />} />
                       <Route path="/pain" element={<Pain />} />
+                      <Route path="/glucose" element={<Glucose />} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>
