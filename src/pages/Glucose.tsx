@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import GlucoseWindows from "@/components/glucose/GlucoseWindows";
+
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceArea, ResponsiveContainer,
   Tooltip as RTooltip, XAxis, YAxis,
@@ -392,12 +394,14 @@ const Glucose = () => {
       )}
 
       <Tabs defaultValue="trace">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="trace">📈 Trace</TabsTrigger>
           <TabsTrigger value="pattern">🕐 Daily pattern</TabsTrigger>
+          <TabsTrigger value="windows">⏱️ Time windows</TabsTrigger>
           <TabsTrigger value="log">📋 Log & notes</TabsTrigger>
           <TabsTrigger value="settings">⚙️ Settings</TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="trace" className="mt-4">
           <Card>
@@ -440,6 +444,15 @@ const Glucose = () => {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="windows" className="mt-4">
+          <GlucoseWindows
+            readings={inRange}
+            targetLow={settings.target_low}
+            targetHigh={settings.target_high}
+          />
+        </TabsContent>
+
 
         <TabsContent value="log" className="mt-4 space-y-4">
           <Card>
