@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { format, subDays } from "date-fns";
-import { HeartPulse, Trash2 } from "lucide-react";
+import { endOfDay, format, isSameDay, startOfDay, subDays } from "date-fns";
+import { CalendarDays, HeartPulse, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import MetricFormDialog, { METRIC_TYPES, ALL_METRIC_TYPES } from "@/components/health/MetricFormDialog";
 import MetricChart from "@/components/health/MetricChart";
 import { motion, AnimatePresence } from "framer-motion";
@@ -50,11 +51,14 @@ const CHART_CONFIGS: Record<string, { color: string; normalRange?: { min: number
 
 
 const RANGES = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
   { value: "7", label: "7 days" },
   { value: "30", label: "30 days" },
   { value: "90", label: "3 months" },
   { value: "365", label: "1 year" },
   { value: "all", label: "All" },
+  { value: "custom", label: "Custom" },
 ];
 
 
@@ -63,6 +67,8 @@ const HealthMetrics = () => {
   const [metrics, setMetrics] = useState<HealthMetric[]>([]);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState("30");
+  const [customFrom, setCustomFrom] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [customTo, setCustomTo] = useState(format(new Date(), "yyyy-MM-dd"));
 
   const fetchMetrics = async () => {
     if (!user) return;
@@ -113,8 +119,29 @@ const HealthMetrics = () => {
 
   const rangeMetrics = (() => {
     if (range === "all") return metrics;
-    const cutoff = subDays(new Date(), Number(range));
-    return metrics.filter((m) => new Date(m.recorded_at) >= cutoff);
+    const now = new Date();
+    let from: Date;
+    let to: Date;
+
+    if (range === "today") {
+      from = startOfDay(now);
+      to = endOfDay(now);
+    } else if (range === "yesterday") {
+      const yesterday = subDays(now, 1);
+      from = startOfDay(yesterday);
+      to = endOfDay(yesterday);
+    } else if (range === "custom") {
+      from = startOfDay(new Date(`${customFrom}T00:00:00`));
+      to = endOfDay(new Date(`${customTo}T00:00:00`));
+    } else {
+      from = startOfDay(subDays(now, Number(range) - 1));
+      to = endOfDay(now);
+    }
+
+    return metrics.filter((m) => {
+      const recordedAt = new Date(m.recorded_at);
+      return recordedAt >= from && recordedAt <= to;
+    });
   })();
 
   const groupedMetrics = ALL_METRIC_TYPES.reduce((acc, mt) => {
@@ -123,13 +150,24 @@ const HealthMetrics = () => {
   }, {} as Record<string, HealthMetric[]>);
 
   const chartTypes = ALL_METRIC_TYPES.filter(
-    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0 || METRIC_TYPES.some((m) => m.value === mt.value),
+    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0,
   );
 
-  const todayStr = format(new Date(), "yyyy-MM-dd");
-  const todayMetrics = metrics.filter((m) => m.recorded_at.startsWith(todayStr));
+  const todayMetrics = metrics.filter((m) => isSameDay(new Date(m.recorded_at), new Date()));
 
   const recentMetrics = rangeMetrics.slice(0, 100);
+
+  const latestRecordedAt = metrics[0]?.recorded_at;
+
+  const latestByType = ALL_METRIC_TYPES.flatMap((info) => {
+    const metric = metrics.find((item) => item.metric_type === info.value);
+    return metric ? [{ info, metric }] : [];
+  })
+    .sort(
+      (a, b) =>
+        new Date(b.metric.recorded_at).getTime() - new Date(a.metric.recorded_at).getTime(),
+    )
+    .slice(0, 8);
 
   const getMetricInfo = (type: string) => ALL_METRIC_TYPES.find((m) => m.value === type);
 
@@ -173,6 +211,35 @@ const HealthMetrics = () => {
         </CardContent>
       </Card>
 
+      {latestByType.length > 0 && (
+        <section aria-labelledby="latest-readings-heading">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <h2 id="latest-readings-heading" className="font-display text-lg font-bold text-foreground">
+                Latest available readings
+              </h2>
+              <p className="text-sm text-muted-foreground">Real values only, with their recorded date</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {latestByType.map(({ info, metric }) => (
+              <div key={info.value} className="border-y border-border py-3">
+                <p className="truncate text-xs text-muted-foreground">
+                  {info.icon} {info.label}
+                </p>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {metric.value.toLocaleString()} {" "}
+                  <span className="text-xs font-normal text-muted-foreground">{metric.unit}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {format(new Date(metric.recorded_at), "MMM dd, yyyy")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground mr-1">Period:</span>
         {RANGES.map((r) => (
@@ -186,6 +253,49 @@ const HealthMetrics = () => {
           </Button>
         ))}
       </div>
+
+      {range === "custom" && (
+        <div className="flex flex-col gap-3 border-y border-border py-4 sm:flex-row sm:items-end">
+          <div className="grid flex-1 grid-cols-2 gap-3">
+            <label className="space-y-1 text-sm text-muted-foreground">
+              From
+              <Input
+                type="date"
+                value={customFrom}
+                max={customTo}
+                onChange={(event) => setCustomFrom(event.target.value)}
+                className="mt-1"
+              />
+            </label>
+            <label className="space-y-1 text-sm text-muted-foreground">
+              To
+              <Input
+                type="date"
+                value={customTo}
+                min={customFrom}
+                max={format(new Date(), "yyyy-MM-dd")}
+                onChange={(event) => setCustomTo(event.target.value)}
+                className="mt-1"
+              />
+            </label>
+          </div>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CalendarDays className="h-4 w-4" />
+            {rangeMetrics.length} reading{rangeMetrics.length === 1 ? "" : "s"}
+          </p>
+        </div>
+      )}
+
+      {!loading && rangeMetrics.length === 0 && (
+        <div className="border-y border-border py-5 text-center">
+          <p className="font-medium text-foreground">No readings in this period</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {latestRecordedAt
+              ? `Latest available data is from ${format(new Date(latestRecordedAt), "MMM dd, yyyy")}. Choose Custom or All to view it.`
+              : "Sync your watch or log a metric to get started."}
+          </p>
+        </div>
+      )}
 
       <Tabs defaultValue="charts">
         <TabsList>
