@@ -8,43 +8,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { buildNutritionInsights, type NutritionLog, type RuleBasedInsight } from "@/lib/nutritionInsights";
 
-// Lightweight markdown renderer: handles ## headings, **bold**, lists, paragraphs.
-function renderMarkdown(md: string) {
-  const lines = md.split("\n");
-  const out: string[] = [];
-  let inList = false;
-  const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
-
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) { closeList(); continue; }
-    if (line.startsWith("## ")) {
-      closeList();
-      out.push(`<h3 class="font-display font-semibold text-base mt-4 mb-1 text-primary">${escape(line.slice(3))}</h3>`);
-    } else if (line.startsWith("# ")) {
-      closeList();
-      out.push(`<h2 class="font-display font-bold text-lg mt-4 mb-1">${escape(line.slice(2))}</h2>`);
-    } else if (/^[-*]\s/.test(line)) {
-      if (!inList) { out.push('<ul class="list-disc pl-5 space-y-1 my-2">'); inList = true; }
-      out.push(`<li>${inline(line.replace(/^[-*]\s/, ""))}</li>`);
-    } else {
-      closeList();
-      out.push(`<p class="my-2 leading-relaxed">${inline(line)}</p>`);
-    }
-  }
-  closeList();
-  return out.join("");
-}
-function escape(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-function inline(s: string) {
-  return escape(s)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 rounded text-xs">$1</code>');
-}
-
 export function NutritionInsightsCard() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);

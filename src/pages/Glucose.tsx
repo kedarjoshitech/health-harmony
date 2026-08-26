@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { format, subDays } from "date-fns";
-import { Droplet, RefreshCw, TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Droplet, RefreshCw, TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, AlertTriangle, Clock3 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -186,6 +186,39 @@ const Glucose = () => {
     }));
   }, [inRange]);
 
+  const glucoseAnalysis = useMemo(() => {
+    if (inRange.length < 2) return null;
+    const chronological = [...inRange].reverse();
+    const spikes: { start: Reading; peak: Reading; rise: number; minutes: number }[] = [];
+    for (let i = 0; i < chronological.length; i++) {
+      const start = chronological[i];
+      let peak = start;
+      for (let j = i + 1; j < chronological.length; j++) {
+        const minutes = (new Date(chronological[j].recorded_at).getTime() - new Date(start.recorded_at).getTime()) / 60000;
+        if (minutes > 120) break;
+        if (Number(chronological[j].value_mgdl) > Number(peak.value_mgdl)) peak = chronological[j];
+      }
+      const rise = Number(peak.value_mgdl) - Number(start.value_mgdl);
+      const minutes = Math.round((new Date(peak.recorded_at).getTime() - new Date(start.recorded_at).getTime()) / 60000);
+      if (rise >= 30 && minutes >= 10) {
+        const previous = spikes.at(-1);
+        if (!previous || new Date(start.recorded_at).getTime() - new Date(previous.start.recorded_at).getTime() > 120 * 60000) {
+          spikes.push({ start, peak, rise: Math.round(rise), minutes });
+        }
+      }
+    }
+    const readingsByDay = new Map<string, number>();
+    chronological.forEach((r) => {
+      const key = format(new Date(r.recorded_at), "yyyy-MM-dd");
+      readingsByDay.set(key, (readingsByDay.get(key) || 0) + 1);
+    });
+    const firstAt = new Date(chronological[0].recorded_at);
+    const lastAt = new Date(chronological[chronological.length - 1].recorded_at);
+    const coverageHours = Math.max(1, Math.round((lastAt.getTime() - firstAt.getTime()) / 3600000));
+    const highestHours = hourly.filter((h) => h.avg !== null).sort((a, b) => Number(b.avg) - Number(a.avg)).slice(0, 3);
+    return { spikes: spikes.slice(-8).reverse(), readingsByDay, firstAt, lastAt, coverageHours, highestHours };
+  }, [inRange, hourly]);
+
   const latest = readings[0];
   const latestAgeMin = latest ? Math.round((Date.now() - new Date(latest.recorded_at).getTime()) / 60000) : null;
   const latestStatus = latest
@@ -277,6 +310,35 @@ const Glucose = () => {
             <p className="text-3xl font-bold">{stats.cv}%</p>
             <p className="text-xs text-muted-foreground mt-1">{stats.count} readings</p>
           </CardContent></Card>
+        </div>
+      )}
+
+      {glucoseAnalysis && (
+        <div className="space-y-3">
+          <div className="rounded-md border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+            Analysis uses {stats?.count ?? 0} readings from {format(glucoseAnalysis.firstAt, "dd MMM, HH:mm")} to {format(glucoseAnalysis.lastAt, "dd MMM, HH:mm")} ({glucoseAnalysis.coverageHours} hours across {glucoseAnalysis.readingsByDay.size} calendar day{glucoseAnalysis.readingsByDay.size === 1 ? "" : "s"}).
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" />Detected rises</CardTitle></CardHeader>
+              <CardContent className="space-y-3">
+                {glucoseAnalysis.spikes.length ? glucoseAnalysis.spikes.map((spike) => (
+                  <div key={spike.start.id} className="border-b border-border pb-2 last:border-0">
+                    <p className="text-sm font-medium">+{spike.rise} mg/dL in {spike.minutes} min · peak {spike.peak.value_mgdl}</p>
+                    <p className="text-xs text-muted-foreground">{format(new Date(spike.start.recorded_at), "dd MMM, HH:mm")}–{format(new Date(spike.peak.recorded_at), "HH:mm")}</p>
+                  </div>
+                )) : <p className="text-sm text-muted-foreground">No rise of at least 30 mg/dL within two hours was detected in this period.</p>}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle className="text-base flex items-center gap-2"><Clock3 className="h-4 w-4 text-primary" />Pattern summary</CardTitle></CardHeader>
+              <CardContent className="space-y-2 text-sm text-muted-foreground">
+                <p>Your highest average hours are {glucoseAnalysis.highestHours.map((h) => `${h.hour} (${h.avg} mg/dL)`).join(", ") || "not available yet"}.</p>
+                <p>Use meal notes to mark food, sleep, stress and activity; then compare them with detected rises. A short walk after meals and pairing carbohydrates with protein/fibre are general habits to discuss with your clinician.</p>
+                <p className="text-xs">This is pattern detection, not diagnosis or insulin-dose advice. Keep Libre alarms enabled and discuss repeated highs/lows with your diabetes clinician.</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       )}
 
