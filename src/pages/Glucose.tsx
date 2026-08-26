@@ -392,12 +392,14 @@ const Glucose = () => {
       )}
 
       <Tabs defaultValue="trace">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="trace">📈 Trace</TabsTrigger>
           <TabsTrigger value="pattern">🕐 Daily pattern</TabsTrigger>
+          <TabsTrigger value="windows">⏱️ Time windows</TabsTrigger>
           <TabsTrigger value="log">📋 Log & notes</TabsTrigger>
           <TabsTrigger value="settings">⚙️ Settings</TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="trace" className="mt-4">
           <Card>
