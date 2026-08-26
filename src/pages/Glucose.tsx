@@ -35,6 +35,13 @@ interface Settings {
   last_sync_at: string | null;
 }
 
+interface FoodLog {
+  id: string;
+  consumed_at: string;
+  food_name: string;
+  carbs_g: number | null;
+}
+
 const DEFAULTS: Settings = {
   low_threshold: 70,
   high_threshold: 180,
@@ -66,6 +73,7 @@ const TrendIcon = ({ trend }: { trend: string | null }) => {
 const Glucose = () => {
   const { user } = useAuth();
   const [readings, setReadings] = useState<Reading[]>([]);
+  const [foodLogs, setFoodLogs] = useState<FoodLog[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -76,13 +84,16 @@ const Glucose = () => {
   const load = async () => {
     if (!user) return;
     const since = subDays(new Date(), 90).toISOString();
-    const [r, s] = await Promise.all([
+    const [r, s, f] = await Promise.all([
       supabase.from("glucose_readings").select("*").eq("user_id", user.id)
         .gte("recorded_at", since).order("recorded_at", { ascending: false }).limit(30000),
       supabase.from("glucose_settings").select("*").eq("user_id", user.id).maybeSingle(),
+      supabase.from("food_logs").select("id,consumed_at,food_name,carbs_g").eq("user_id", user.id)
+        .gte("consumed_at", since).order("consumed_at", { ascending: false }),
     ]);
     if (r.error) toast.error("Failed to load glucose readings");
     setReadings((r.data as Reading[]) || []);
+    setFoodLogs((f.data as FoodLog[]) || []);
     if (s.data) setSettings({ ...DEFAULTS, ...(s.data as unknown as Settings) });
     setLoading(false);
   };
@@ -216,8 +227,30 @@ const Glucose = () => {
     const lastAt = new Date(chronological[chronological.length - 1].recorded_at);
     const coverageHours = Math.max(1, Math.round((lastAt.getTime() - firstAt.getTime()) / 3600000));
     const highestHours = hourly.filter((h) => h.avg !== null).sort((a, b) => Number(b.avg) - Number(a.avg)).slice(0, 3);
-    return { spikes: spikes.slice(-8).reverse(), readingsByDay, firstAt, lastAt, coverageHours, highestHours };
-  }, [inRange, hourly]);
+    const cutoff = subDays(new Date(), days).getTime();
+    const mealResponses = foodLogs
+      .filter((meal) => new Date(meal.consumed_at).getTime() >= cutoff)
+      .map((meal) => {
+        const mealAt = new Date(meal.consumed_at).getTime();
+        const baselineCandidates = chronological.filter((r) => {
+          const at = new Date(r.recorded_at).getTime();
+          return at >= mealAt - 30 * 60000 && at <= mealAt + 15 * 60000;
+        });
+        const after = chronological.filter((r) => {
+          const at = new Date(r.recorded_at).getTime();
+          return at > mealAt + 15 * 60000 && at <= mealAt + 120 * 60000;
+        });
+        if (!baselineCandidates.length || !after.length) return null;
+        const baseline = baselineCandidates.reduce((best, r) =>
+          Math.abs(new Date(r.recorded_at).getTime() - mealAt) < Math.abs(new Date(best.recorded_at).getTime() - mealAt) ? r : best,
+        );
+        const peak = after.reduce((best, r) => Number(r.value_mgdl) > Number(best.value_mgdl) ? r : best);
+        return { meal, baseline, peak, rise: Math.round(Number(peak.value_mgdl) - Number(baseline.value_mgdl)) };
+      })
+      .filter((result): result is NonNullable<typeof result> => result !== null)
+      .sort((a, b) => b.rise - a.rise);
+    return { spikes: spikes.slice(-8).reverse(), readingsByDay, firstAt, lastAt, coverageHours, highestHours, mealResponses };
+  }, [inRange, hourly, foodLogs, days]);
 
   const latest = readings[0];
   const latestAgeMin = latest ? Math.round((Date.now() - new Date(latest.recorded_at).getTime()) / 60000) : null;
@@ -339,6 +372,22 @@ const Glucose = () => {
               </CardContent>
             </Card>
           </div>
+          <Card>
+            <CardHeader><CardTitle className="text-base">Logged meals and two-hour response</CardTitle></CardHeader>
+            <CardContent>
+              {glucoseAnalysis.mealResponses.length ? (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {glucoseAnalysis.mealResponses.slice(0, 8).map(({ meal, baseline, peak, rise }) => (
+                    <div key={meal.id} className="rounded-md border border-border p-3">
+                      <p className="text-sm font-medium">{meal.food_name}</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(meal.consumed_at), "dd MMM, HH:mm")} · {meal.carbs_g ?? "—"} g logged carbs</p>
+                      <p className="mt-1 text-sm">{baseline.value_mgdl} → {peak.value_mgdl} mg/dL <span className={rise >= 30 ? "text-amber-500" : "text-muted-foreground"}>({rise >= 0 ? "+" : ""}{rise})</span></p>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="text-sm text-muted-foreground">No logged meals have enough nearby sensor readings for comparison in this period.</p>}
+            </CardContent>
+          </Card>
         </div>
       )}
 

@@ -110,6 +110,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
       <td>${adherencePct}%</td>
     </tr>`;
   }).join("");
+  const hasKglim = supps.some((s) => /k-?glim/i.test(s.name));
 
   // Nutrition
   const dayCount = Math.max(1, new Set(food.map((f) => f.consumed_at.slice(0, 10))).size);
@@ -207,7 +208,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
     <tr><th>Supplement</th><th>Dosage</th><th>Doses Taken</th><th>Missed</th><th>Adherence</th></tr>
     ${adherenceRows}
   </table>
-  <p class="muted">⚕️ Highlighted rows indicate prescription diabetes medication (K-Glim M).</p>` : "<p>No active supplements.</p>"}
+  ${hasKglim ? '<p class="muted">⚕️ Highlighted rows indicate the prescription diabetes medication in this patient’s active list.</p>' : ""}` : "<p>No active supplements.</p>"}
 
   <h2>Nutrition Overview (${days} days)</h2>
   <div class="summary">

@@ -16,6 +16,7 @@ interface AppPreferencesCardProps {
   setEscalationEnabled: (v: boolean) => void;
   timezone: string;
   setTimezone: (v: string) => void;
+  showDiabetesMedication?: boolean;
 }
 
 const TIMEZONES = [
@@ -35,6 +36,7 @@ export const AppPreferencesCard = ({
   pushEnabled, setPushEnabled,
   escalationEnabled, setEscalationEnabled,
   timezone, setTimezone,
+  showDiabetesMedication = false,
 }: AppPreferencesCardProps) => {
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
@@ -137,14 +139,15 @@ export const AppPreferencesCard = ({
         </div>
 
 
-        {/* K-Glim Escalation */}
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <Label className="flex items-center gap-2"><Bell className="w-4 h-4 text-destructive" /> K-Glim Escalation</Label>
-            <p className="text-xs text-muted-foreground">Critical medication reminders at 9:30, 9:45, 10:00 PM</p>
+        {showDiabetesMedication && (
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Bell className="w-4 h-4 text-destructive" /> K-Glim Escalation</Label>
+              <p className="text-xs text-muted-foreground">Critical medication reminders at 9:30, 9:45, 10:00 PM</p>
+            </div>
+            <Switch checked={escalationEnabled} onCheckedChange={setEscalationEnabled} />
           </div>
-          <Switch checked={escalationEnabled} onCheckedChange={setEscalationEnabled} />
-        </div>
+        )}
 
         {/* Timezone */}
         <div className="space-y-2">
