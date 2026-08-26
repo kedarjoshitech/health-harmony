@@ -17,6 +17,7 @@ const MetricChart = ({ title, icon, data, unit, color, normalRange }: MetricChar
   const chartData = useMemo(
     () =>
       data
+        .slice()
         .sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime())
         .map((d) => ({
           date: format(new Date(d.recorded_at), "MMM dd"),
@@ -25,7 +26,7 @@ const MetricChart = ({ title, icon, data, unit, color, normalRange }: MetricChar
     [data]
   );
 
-  const latestValue = data.length > 0 ? data[data.length - 1]?.value : null;
+  const latestValue = chartData.length > 0 ? chartData[chartData.length - 1]?.value : null;
 
   const chartConfig = {
     value: { label: title, color },
