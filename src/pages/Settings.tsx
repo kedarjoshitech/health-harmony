@@ -13,7 +13,7 @@ import { RestoreCard } from "@/components/settings/RestoreCard";
 
 const HEALTH_CONDITIONS = [
   "Diabetes", "Hypertension", "Heart Disease", "Asthma", "Thyroid",
-  "PCOS", "Anxiety", "Depression", "Back Pain", "Joint Pain",
+  "PCOS", "Anxiety", "Depression", "Arthritis", "Back Pain", "Joint Pain",
   "Migraine", "Insomnia", "Acid Reflux", "Anemia", "None"
 ];
 
@@ -153,6 +153,7 @@ const SettingsPage = () => {
         pushEnabled={pushEnabled} setPushEnabled={setPushEnabled}
         escalationEnabled={escalationEnabled} setEscalationEnabled={setEscalationEnabled}
         timezone={timezone} setTimezone={setTimezone}
+        showDiabetesMedication={healthConditions.includes("Diabetes")}
       />
 
       <BackupCard />
