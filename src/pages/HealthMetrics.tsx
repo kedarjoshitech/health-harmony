@@ -150,7 +150,7 @@ const HealthMetrics = () => {
   }, {} as Record<string, HealthMetric[]>);
 
   const chartTypes = ALL_METRIC_TYPES.filter(
-    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0 || METRIC_TYPES.some((m) => m.value === mt.value),
+    (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0,
   );
 
   const todayStr = format(new Date(), "yyyy-MM-dd");
@@ -159,6 +159,17 @@ const HealthMetrics = () => {
   const recentMetrics = rangeMetrics.slice(0, 100);
 
   const latestRecordedAt = metrics[0]?.recorded_at;
+
+  const latestByType = ALL_METRIC_TYPES.map((info) => ({
+    info,
+    metric: metrics.find((metric) => metric.metric_type === info.value),
+  }))
+    .filter((item): item is typeof item & { metric: HealthMetric } => Boolean(item.metric))
+    .sort(
+      (a, b) =>
+        new Date(b.metric.recorded_at).getTime() - new Date(a.metric.recorded_at).getTime(),
+    )
+    .slice(0, 8);
 
   const getMetricInfo = (type: string) => ALL_METRIC_TYPES.find((m) => m.value === type);
 
@@ -201,6 +212,35 @@ const HealthMetrics = () => {
           )}
         </CardContent>
       </Card>
+
+      {latestByType.length > 0 && (
+        <section aria-labelledby="latest-readings-heading">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <h2 id="latest-readings-heading" className="font-display text-lg font-bold text-foreground">
+                Latest available readings
+              </h2>
+              <p className="text-sm text-muted-foreground">Real values only, with their recorded date</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {latestByType.map(({ info, metric }) => (
+              <div key={info.value} className="border-y border-border py-3">
+                <p className="truncate text-xs text-muted-foreground">
+                  {info.icon} {info.label}
+                </p>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {metric.value.toLocaleString()} {" "}
+                  <span className="text-xs font-normal text-muted-foreground">{metric.unit}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {format(new Date(metric.recorded_at), "MMM dd, yyyy")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground mr-1">Period:</span>
