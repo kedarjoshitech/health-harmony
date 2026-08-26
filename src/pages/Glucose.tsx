@@ -443,6 +443,15 @@ const Glucose = () => {
           </Card>
         </TabsContent>
 
+        <TabsContent value="windows" className="mt-4">
+          <GlucoseWindows
+            readings={inRange}
+            targetLow={settings.target_low}
+            targetHigh={settings.target_high}
+          />
+        </TabsContent>
+
+
         <TabsContent value="log" className="mt-4 space-y-4">
           <Card>
             <CardHeader><CardTitle className="text-base">Add a manual reading / note</CardTitle></CardHeader>
