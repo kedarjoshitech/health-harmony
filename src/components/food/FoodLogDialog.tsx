@@ -22,7 +22,8 @@ import {
   type VegType,
   type FoodSource,
 } from "@/lib/foodPresets";
-import { Search, Plus, Sparkles } from "lucide-react";
+import { Search, Plus, Calculator } from "lucide-react";
+import { estimatePresetNutrition } from "@/lib/nutritionLookup";
 
 interface FoodItemRow {
   id: string;
@@ -59,7 +60,6 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
   const [proteinG, setProteinG] = useState<string>("");
   const [carbsG, setCarbsG] = useState<string>("");
   const [fatsG, setFatsG] = useState<string>("");
-  const [estimating, setEstimating] = useState(false);
   const [estimateNote, setEstimateNote] = useState<string>("");
 
   useEffect(() => {
@@ -124,34 +124,21 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
     return data.id;
   }
 
-  async function estimate() {
+  function estimate() {
     const name = tab === "pick" ? picked?.name : customName.trim();
     if (!name) { toast.error("Pick or enter a food first"); return; }
-    setEstimating(true);
     setEstimateNote("");
-    try {
-      const { data, error } = await supabase.functions.invoke("estimate-nutrition", {
-        body: {
-          food_name: name,
-          quantity: quantity || "1 standard serving",
-          source,
-          veg_type: vegType,
-          meal_type: mealType,
-        },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      setCalories(String(data.calories ?? ""));
-      setProteinG(String(data.protein_g ?? ""));
-      setCarbsG(String(data.carbs_g ?? ""));
-      setFatsG(String(data.fats_g ?? ""));
-      setEstimateNote(`AI estimate (${data.confidence || "medium"}): ${data.note || ""}`);
-      toast.success("Estimated — review and edit if needed");
-    } catch (e: any) {
-      toast.error(e?.message || "Estimate failed");
-    } finally {
-      setEstimating(false);
+    const estimate = estimatePresetNutrition(name, quantity, source);
+    if (!estimate) {
+      toast.error("No saved nutrition reference for this custom food. Enter values manually.");
+      return;
     }
+    setCalories(String(estimate.calories));
+    setProteinG(String(estimate.protein_g));
+    setCarbsG(String(estimate.carbs_g));
+    setFatsG(String(estimate.fats_g));
+    setEstimateNote(`Preset estimate: ${estimate.note}`);
+    toast.success("Preset estimate added — review if your recipe differs");
   }
 
 
@@ -320,9 +307,9 @@ export function FoodLogDialog({ open, onOpenChange, defaultMealType = "adhoc", o
         <div className="rounded-md border p-3 space-y-2 bg-muted/30">
           <div className="flex items-center justify-between">
             <Label className="text-xs font-medium">Nutrition (optional)</Label>
-            <Button type="button" size="sm" variant="secondary" onClick={estimate} disabled={estimating} className="h-7 text-xs">
-              <Sparkles className="w-3 h-3 mr-1" />
-              {estimating ? "Estimating..." : "Auto-estimate"}
+            <Button type="button" size="sm" variant="secondary" onClick={estimate} className="h-7 text-xs">
+              <Calculator className="w-3 h-3 mr-1" />
+              Use preset estimate
             </Button>
           </div>
           <div className="grid grid-cols-2 gap-2">
