@@ -159,11 +159,10 @@ const HealthMetrics = () => {
 
   const latestRecordedAt = metrics[0]?.recorded_at;
 
-  const latestByType = ALL_METRIC_TYPES.map((info) => ({
-    info,
-    metric: metrics.find((metric) => metric.metric_type === info.value),
-  }))
-    .filter((item): item is typeof item & { metric: HealthMetric } => Boolean(item.metric))
+  const latestByType = ALL_METRIC_TYPES.flatMap((info) => {
+    const metric = metrics.find((item) => item.metric_type === info.value);
+    return metric ? [{ info, metric }] : [];
+  })
     .sort(
       (a, b) =>
         new Date(b.metric.recorded_at).getTime() - new Date(a.metric.recorded_at).getTime(),
