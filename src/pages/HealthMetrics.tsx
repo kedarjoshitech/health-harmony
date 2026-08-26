@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { endOfDay, format, startOfDay, subDays } from "date-fns";
+import { endOfDay, format, isSameDay, startOfDay, subDays } from "date-fns";
 import { CalendarDays, HeartPulse, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -153,8 +153,7 @@ const HealthMetrics = () => {
     (mt) => (groupedMetrics[mt.value]?.length ?? 0) > 0,
   );
 
-  const todayStr = format(new Date(), "yyyy-MM-dd");
-  const todayMetrics = metrics.filter((m) => m.recorded_at.startsWith(todayStr));
+  const todayMetrics = metrics.filter((m) => isSameDay(new Date(m.recorded_at), new Date()));
 
   const recentMetrics = rangeMetrics.slice(0, 100);
 
