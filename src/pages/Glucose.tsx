@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import GlucoseWindows from "@/components/glucose/GlucoseWindows";
+
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceArea, ResponsiveContainer,
   Tooltip as RTooltip, XAxis, YAxis,
