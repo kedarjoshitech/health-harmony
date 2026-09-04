@@ -89,7 +89,7 @@ const HealthMetrics = () => {
     fetchMetrics();
   }, [user]);
 
-  const handleLog = async (data: { metric_type: string; value: number; unit: string; notes: string }) => {
+  const handleLog = async (data: { metric_type: string; value: number; unit: string; notes: string; recorded_at?: string }) => {
     if (!user) return;
     const { error } = await supabase.from("health_metrics").insert({
       user_id: user.id,
@@ -98,6 +98,7 @@ const HealthMetrics = () => {
       unit: data.unit,
       notes: data.notes || null,
       source: "manual",
+      ...(data.recorded_at ? { recorded_at: data.recorded_at } : {}),
     });
     if (error) {
       toast.error("Failed to save metric");
