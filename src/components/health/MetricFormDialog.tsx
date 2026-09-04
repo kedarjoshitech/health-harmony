@@ -37,38 +37,51 @@ const DEVICE_METRIC_TYPES = [
   { value: "skin_temperature", label: "Skin Temperature", unit: "°C", icon: "🌡️" },
 ];
 
-
 const ALL_METRIC_TYPES = [...METRIC_TYPES, ...DEVICE_METRIC_TYPES];
 
-
 interface MetricFormDialogProps {
-  onSubmit: (data: { metric_type: string; value: number; unit: string; notes: string }) => void;
+  onSubmit: (data: { metric_type: string; value: number; unit: string; notes: string; recorded_at?: string }) => void;
 }
+
+const toLocalInputValue = (d: Date) => {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 const MetricFormDialog = ({ onSubmit }: MetricFormDialogProps) => {
   const [open, setOpen] = useState(false);
   const [metricType, setMetricType] = useState("");
   const [value, setValue] = useState("");
   const [notes, setNotes] = useState("");
+  const [recordedAt, setRecordedAt] = useState(() => toLocalInputValue(new Date()));
 
   const selectedMetric = METRIC_TYPES.find((m) => m.value === metricType);
 
   const handleSubmit = () => {
     if (!metricType || !value) return;
+    const when = recordedAt ? new Date(recordedAt) : new Date();
     onSubmit({
       metric_type: metricType,
       value: parseFloat(value),
       unit: selectedMetric?.unit || "",
       notes,
+      recorded_at: isNaN(when.getTime()) ? undefined : when.toISOString(),
     });
     setMetricType("");
     setValue("");
     setNotes("");
+    setRecordedAt(toLocalInputValue(new Date()));
     setOpen(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setRecordedAt(toLocalInputValue(new Date()));
+        setOpen(next);
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm" className="gap-2">
           <Plus className="w-4 h-4" /> Log Metric
@@ -107,6 +120,17 @@ const MetricFormDialog = ({ onSubmit }: MetricFormDialogProps) => {
               />
             </div>
           )}
+
+          <div className="space-y-2">
+            <Label>Date &amp; time</Label>
+            <Input
+              type="datetime-local"
+              value={recordedAt}
+              max={toLocalInputValue(new Date())}
+              onChange={(e) => setRecordedAt(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">Change this to log a reading for an earlier day.</p>
+          </div>
 
           <div className="space-y-2">
             <Label>Notes (optional)</Label>
