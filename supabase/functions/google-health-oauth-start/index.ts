@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
-const CLIENT_ID = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID")!;
+const CLIENT_ID = (Deno.env.get("GOOGLE_OAUTH_CLIENT_ID") || "").trim();
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
@@ -29,6 +29,11 @@ Deno.serve(async (req) => {
     });
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+    if (!CLIENT_ID) {
+      return new Response(JSON.stringify({ error: "GOOGLE_OAUTH_CLIENT_ID secret is empty" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    console.log("oauth-start client_id prefix:", CLIENT_ID.slice(0, 12), "len:", CLIENT_ID.length);
 
     let returnTo = "/fitbit";
     try {
