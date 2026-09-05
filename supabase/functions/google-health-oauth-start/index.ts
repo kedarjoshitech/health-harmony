@@ -30,6 +30,11 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    if (!CLIENT_ID) {
+      return new Response(JSON.stringify({ error: "GOOGLE_OAUTH_CLIENT_ID secret is empty" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    console.log("oauth-start client_id prefix:", CLIENT_ID.slice(0, 12), "len:", CLIENT_ID.length);
+
     let returnTo = "/fitbit";
     try {
       const body = await req.json();
