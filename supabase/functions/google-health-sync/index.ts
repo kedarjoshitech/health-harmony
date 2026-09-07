@@ -263,9 +263,13 @@ async function syncUser(admin: any, row: any, days: number) {
   }
 
   // ---- Workouts / exercise sessions ----------------------------------------
+  type Sess = { name: string; started_at: string; ended_at: string | null; duration_minutes: number | null };
+  const sessions: Sess[] = [];
   for (const [dataType, field, filterField] of [
     ["activity", "activity", "activity"],
     ["exercise-session", "exerciseSession", "exercise_session"],
+    ["activity-session", "activitySession", "activity_session"],
+    ["exercise", "exercise", "exercise"],
     ["workout", "workout", "workout"],
   ] as const) {
     const count = new Map<string, number>();
@@ -280,6 +284,14 @@ async function syncUser(admin: any, row: any, days: number) {
         : 0;
       count.set(day, (count.get(day) || 0) + 1);
       if (duration > 0) mins.set(day, (mins.get(day) || 0) + duration);
+      const rawName = String(o.activityType ?? o.exerciseType ?? o.type ?? o.name ?? "Workout")
+        .replace(/_/g, " ").toLowerCase();
+      sessions.push({
+        name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
+        started_at: new Date(o.interval.startTime).toISOString(),
+        ended_at: o.interval.endTime ? new Date(o.interval.endTime).toISOString() : null,
+        duration_minutes: duration > 0 ? Math.round(duration) : null,
+      });
     }
     if (count.size) {
       for (const [day, v] of count) push("workout_sessions", day, v, "sessions");
@@ -287,6 +299,25 @@ async function syncUser(admin: any, row: any, days: number) {
       break;
     }
   }
+
+  // Mirror synced workouts into the gym log so they show up on Gym / Dashboard.
+  if (sessions.length) {
+    const { data: existing } = await admin
+      .from("workout_sessions")
+      .select("started_at")
+      .eq("user_id", row.user_id)
+      .gte("started_at", startTime);
+    const seen = new Set((existing || []).map((e: any) => new Date(e.started_at).toISOString()));
+    const fresh = sessions
+      .filter((s) => !seen.has(s.started_at))
+      .filter((s, i, arr) => arr.findIndex((x) => x.started_at === s.started_at) === i)
+      .map((s) => ({ ...s, user_id: row.user_id, notes: "Synced from Fitbit / Google Health" }));
+    if (fresh.length) {
+      const { error: wErr } = await admin.from("workout_sessions").insert(fresh);
+      if (wErr) console.error("workout insert err", wErr.message);
+    }
+  }
+
 
   // ---- Skin temperature (nightly variation) --------------------------------
   await daily("daily-skin-temperature", "dailySkinTemperature", "daily_skin_temperature",
