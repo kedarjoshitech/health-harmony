@@ -25,7 +25,10 @@ const AUTO_METRICS: { type: string; icon: string; label: string; fmt?: (v: numbe
   { type: "resting_heart_rate", icon: "💓", label: "Resting HR" },
   { type: "calories_burned", icon: "🔥", label: "Calories" },
   { type: "active_zone_minutes", icon: "⚡", label: "Active Zone" },
+  { type: "exercise_minutes", icon: "🏋️", label: "Exercise" },
+  { type: "workout_sessions", icon: "🏃", label: "Workouts" },
   { type: "distance", icon: "📍", label: "Distance" },
+
   { type: "hrv", icon: "📈", label: "HRV" },
   { type: "spo2", icon: "🫁", label: "SpO₂" },
   { type: "respiratory_rate", icon: "🌬️", label: "Breathing" },

@@ -65,6 +65,35 @@ async function refreshIfNeeded(admin: any, row: any) {
   return { ...row, access_token: j.access_token, refresh_token: j.refresh_token ?? row.refresh_token, expires_at: newExpiry };
 }
 
+// Data types this account/device actually exposes. Empty set = discovery failed,
+// in which case we just try every candidate as before.
+let SUPPORTED: Set<string> = new Set();
+
+async function discoverDataTypes(token: string) {
+  const ids = new Set<string>();
+  for (const path of ["/users/me/dataTypes", "/dataTypes"]) {
+    try {
+      const r = await fetch(`${API_BASE}${path}?pageSize=200`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      });
+      if (!r.ok) {
+        console.error(`dataTypes ${path} ${r.status}`, (await r.text()).slice(0, 200));
+        continue;
+      }
+      const j = await r.json();
+      for (const dt of j?.dataTypes ?? []) {
+        const id = dt?.dataTypeId ?? dt?.id ?? (typeof dt?.name === "string" ? dt.name.split("/").pop() : null);
+        if (id) ids.add(String(id));
+      }
+      if (ids.size) break;
+    } catch (e) {
+      console.error("dataTypes discovery failed", String(e));
+    }
+  }
+  console.log("supported data types:", Array.from(ids).join(", "));
+  return ids;
+}
+
 async function listPage(token: string, dataType: string, filter: string, pageToken?: string) {
   const url = new URL(`${API_BASE}/users/me/dataTypes/${dataType}/dataPoints`);
   if (filter) url.searchParams.set("filter", filter);
@@ -81,6 +110,7 @@ async function listPage(token: string, dataType: string, filter: string, pageTok
 }
 
 async function* allPoints(token: string, dataType: string, filter: string) {
+  if (SUPPORTED.size && !SUPPORTED.has(dataType)) return;
   let pageToken: string | undefined;
   let guard = 0;
   do {
@@ -90,9 +120,12 @@ async function* allPoints(token: string, dataType: string, filter: string) {
   } while (pageToken && ++guard < 50);
 }
 
+
 async function syncUser(admin: any, row: any, days: number) {
   row = await refreshIfNeeded(admin, row);
   const token = row.access_token;
+  SUPPORTED = await discoverDataTypes(token);
+
 
   const end = new Date();
   const start = new Date();
@@ -230,9 +263,13 @@ async function syncUser(admin: any, row: any, days: number) {
   }
 
   // ---- Workouts / exercise sessions ----------------------------------------
+  type Sess = { name: string; started_at: string; ended_at: string | null; duration_minutes: number | null };
+  const sessions: Sess[] = [];
   for (const [dataType, field, filterField] of [
     ["activity", "activity", "activity"],
     ["exercise-session", "exerciseSession", "exercise_session"],
+    ["activity-session", "activitySession", "activity_session"],
+    ["exercise", "exercise", "exercise"],
     ["workout", "workout", "workout"],
   ] as const) {
     const count = new Map<string, number>();
@@ -247,6 +284,14 @@ async function syncUser(admin: any, row: any, days: number) {
         : 0;
       count.set(day, (count.get(day) || 0) + 1);
       if (duration > 0) mins.set(day, (mins.get(day) || 0) + duration);
+      const rawName = String(o.activityType ?? o.exerciseType ?? o.type ?? o.name ?? "Workout")
+        .replace(/_/g, " ").toLowerCase();
+      sessions.push({
+        name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
+        started_at: new Date(o.interval.startTime).toISOString(),
+        ended_at: o.interval.endTime ? new Date(o.interval.endTime).toISOString() : null,
+        duration_minutes: duration > 0 ? Math.round(duration) : null,
+      });
     }
     if (count.size) {
       for (const [day, v] of count) push("workout_sessions", day, v, "sessions");
@@ -254,6 +299,25 @@ async function syncUser(admin: any, row: any, days: number) {
       break;
     }
   }
+
+  // Mirror synced workouts into the gym log so they show up on Gym / Dashboard.
+  if (sessions.length) {
+    const { data: existing } = await admin
+      .from("workout_sessions")
+      .select("started_at")
+      .eq("user_id", row.user_id)
+      .gte("started_at", startTime);
+    const seen = new Set((existing || []).map((e: any) => new Date(e.started_at).toISOString()));
+    const fresh = sessions
+      .filter((s) => !seen.has(s.started_at))
+      .filter((s, i, arr) => arr.findIndex((x) => x.started_at === s.started_at) === i)
+      .map((s) => ({ ...s, user_id: row.user_id, notes: "Synced from Fitbit / Google Health" }));
+    if (fresh.length) {
+      const { error: wErr } = await admin.from("workout_sessions").insert(fresh);
+      if (wErr) console.error("workout insert err", wErr.message);
+    }
+  }
+
 
   // ---- Skin temperature (nightly variation) --------------------------------
   await daily("daily-skin-temperature", "dailySkinTemperature", "daily_skin_temperature",
