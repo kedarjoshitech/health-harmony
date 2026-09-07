@@ -124,6 +124,8 @@ async function* allPoints(token: string, dataType: string, filter: string) {
 async function syncUser(admin: any, row: any, days: number) {
   row = await refreshIfNeeded(admin, row);
   const token = row.access_token;
+  SUPPORTED = await discoverDataTypes(token);
+
 
   const end = new Date();
   const start = new Date();
