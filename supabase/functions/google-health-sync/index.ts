@@ -65,6 +65,35 @@ async function refreshIfNeeded(admin: any, row: any) {
   return { ...row, access_token: j.access_token, refresh_token: j.refresh_token ?? row.refresh_token, expires_at: newExpiry };
 }
 
+// Data types this account/device actually exposes. Empty set = discovery failed,
+// in which case we just try every candidate as before.
+let SUPPORTED: Set<string> = new Set();
+
+async function discoverDataTypes(token: string) {
+  const ids = new Set<string>();
+  for (const path of ["/users/me/dataTypes", "/dataTypes"]) {
+    try {
+      const r = await fetch(`${API_BASE}${path}?pageSize=200`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      });
+      if (!r.ok) {
+        console.error(`dataTypes ${path} ${r.status}`, (await r.text()).slice(0, 200));
+        continue;
+      }
+      const j = await r.json();
+      for (const dt of j?.dataTypes ?? []) {
+        const id = dt?.dataTypeId ?? dt?.id ?? (typeof dt?.name === "string" ? dt.name.split("/").pop() : null);
+        if (id) ids.add(String(id));
+      }
+      if (ids.size) break;
+    } catch (e) {
+      console.error("dataTypes discovery failed", String(e));
+    }
+  }
+  console.log("supported data types:", Array.from(ids).join(", "));
+  return ids;
+}
+
 async function listPage(token: string, dataType: string, filter: string, pageToken?: string) {
   const url = new URL(`${API_BASE}/users/me/dataTypes/${dataType}/dataPoints`);
   if (filter) url.searchParams.set("filter", filter);
@@ -81,6 +110,7 @@ async function listPage(token: string, dataType: string, filter: string, pageTok
 }
 
 async function* allPoints(token: string, dataType: string, filter: string) {
+  if (SUPPORTED.size && !SUPPORTED.has(dataType)) return;
   let pageToken: string | undefined;
   let guard = 0;
   do {
@@ -89,6 +119,7 @@ async function* allPoints(token: string, dataType: string, filter: string) {
     pageToken = page.nextPageToken || undefined;
   } while (pageToken && ++guard < 50);
 }
+
 
 async function syncUser(admin: any, row: any, days: number) {
   row = await refreshIfNeeded(admin, row);
