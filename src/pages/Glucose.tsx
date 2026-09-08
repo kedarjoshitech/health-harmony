@@ -398,6 +398,8 @@ const Glucose = () => {
           <TabsTrigger value="trace">📈 Trace</TabsTrigger>
           <TabsTrigger value="pattern">🕐 Daily pattern</TabsTrigger>
           <TabsTrigger value="windows">⏱️ Time windows</TabsTrigger>
+          <TabsTrigger value="daywise">📅 Day-wise</TabsTrigger>
+
           <TabsTrigger value="log">📋 Log & notes</TabsTrigger>
           <TabsTrigger value="settings">⚙️ Settings</TabsTrigger>
         </TabsList>
