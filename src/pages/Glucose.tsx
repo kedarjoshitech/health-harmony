@@ -455,6 +455,16 @@ const Glucose = () => {
           />
         </TabsContent>
 
+        <TabsContent value="daywise" className="mt-4">
+          <GlucoseDaily
+            readings={readings}
+            targetLow={settings.target_low}
+            targetHigh={settings.target_high}
+            personName={user?.email ?? "Me"}
+          />
+        </TabsContent>
+
+
 
         <TabsContent value="log" className="mt-4 space-y-4">
           <Card>
