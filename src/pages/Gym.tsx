@@ -284,6 +284,12 @@ export default function Gym() {
           )}
         </TabsContent>
 
+        <TabsContent value="achievements" className="mt-4">
+          <GymAchievements />
+        </TabsContent>
+
+
+
         <TabsContent value="progress" className="mt-4 grid gap-4 md:grid-cols-2">
           {exercises.length === 0 ? (
             <p className="text-sm text-muted-foreground col-span-full text-center py-8">No exercises yet.</p>
