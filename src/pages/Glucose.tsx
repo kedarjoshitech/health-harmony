@@ -12,6 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import GlucoseWindows from "@/components/glucose/GlucoseWindows";
+import GlucoseDaily from "@/components/glucose/GlucoseDaily";
+
 
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceArea, ResponsiveContainer,
