@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { ActiveWorkout } from "@/components/gym/ActiveWorkout";
 import { ExerciseProgressChart } from "@/components/gym/ExerciseProgressChart";
+import GymAchievements from "@/components/gym/GymAchievements";
+
 import { PRESET_TEMPLATES, MUSCLE_GROUPS } from "@/lib/gymPresets";
 
 export default function Gym() {
