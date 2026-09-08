@@ -171,12 +171,14 @@ export default function Gym() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="workouts"><Dumbbell className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Workouts</span></TabsTrigger>
           <TabsTrigger value="active" disabled={!activeSession}><Play className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Active</span></TabsTrigger>
           <TabsTrigger value="prs"><Trophy className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">PRs</span></TabsTrigger>
+          <TabsTrigger value="achievements"><Medal className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Achievements</span></TabsTrigger>
           <TabsTrigger value="progress"><LineIcon className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Progress</span></TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="workouts" className="space-y-4 mt-4">
           {!tplLoading && templates.length === 0 && (
