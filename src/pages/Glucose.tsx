@@ -12,6 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import GlucoseWindows from "@/components/glucose/GlucoseWindows";
+import GlucoseDaily from "@/components/glucose/GlucoseDaily";
+
 
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceArea, ResponsiveContainer,
@@ -398,6 +400,8 @@ const Glucose = () => {
           <TabsTrigger value="trace">📈 Trace</TabsTrigger>
           <TabsTrigger value="pattern">🕐 Daily pattern</TabsTrigger>
           <TabsTrigger value="windows">⏱️ Time windows</TabsTrigger>
+          <TabsTrigger value="daywise">📅 Day-wise</TabsTrigger>
+
           <TabsTrigger value="log">📋 Log & notes</TabsTrigger>
           <TabsTrigger value="settings">⚙️ Settings</TabsTrigger>
         </TabsList>
@@ -452,6 +456,16 @@ const Glucose = () => {
             targetHigh={settings.target_high}
           />
         </TabsContent>
+
+        <TabsContent value="daywise" className="mt-4">
+          <GlucoseDaily
+            readings={readings}
+            targetLow={settings.target_low}
+            targetHigh={settings.target_high}
+            personName={user?.email ?? "Me"}
+          />
+        </TabsContent>
+
 
 
         <TabsContent value="log" className="mt-4 space-y-4">

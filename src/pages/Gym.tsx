@@ -11,11 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dumbbell, Play, Plus, Trophy, History, LineChart as LineIcon, Sparkles } from "lucide-react";
+import { Dumbbell, Play, Plus, Trophy, History, LineChart as LineIcon, Sparkles, Medal } from "lucide-react";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { ActiveWorkout } from "@/components/gym/ActiveWorkout";
 import { ExerciseProgressChart } from "@/components/gym/ExerciseProgressChart";
+import GymAchievements from "@/components/gym/GymAchievements";
+
 import { PRESET_TEMPLATES, MUSCLE_GROUPS } from "@/lib/gymPresets";
 
 export default function Gym() {
@@ -171,12 +173,14 @@ export default function Gym() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="workouts"><Dumbbell className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Workouts</span></TabsTrigger>
           <TabsTrigger value="active" disabled={!activeSession}><Play className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Active</span></TabsTrigger>
           <TabsTrigger value="prs"><Trophy className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">PRs</span></TabsTrigger>
+          <TabsTrigger value="achievements"><Medal className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Achievements</span></TabsTrigger>
           <TabsTrigger value="progress"><LineIcon className="h-4 w-4 mr-1 md:mr-2" /><span className="hidden md:inline">Progress</span></TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="workouts" className="space-y-4 mt-4">
           {!tplLoading && templates.length === 0 && (
@@ -281,6 +285,12 @@ export default function Gym() {
             ))
           )}
         </TabsContent>
+
+        <TabsContent value="achievements" className="mt-4">
+          <GymAchievements />
+        </TabsContent>
+
+
 
         <TabsContent value="progress" className="mt-4 grid gap-4 md:grid-cols-2">
           {exercises.length === 0 ? (
