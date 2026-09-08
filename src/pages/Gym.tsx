@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dumbbell, Play, Plus, Trophy, History, LineChart as LineIcon, Sparkles } from "lucide-react";
+import { Dumbbell, Play, Plus, Trophy, History, LineChart as LineIcon, Sparkles, Medal } from "lucide-react";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { ActiveWorkout } from "@/components/gym/ActiveWorkout";
