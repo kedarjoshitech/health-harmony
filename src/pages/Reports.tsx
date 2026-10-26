@@ -9,6 +9,7 @@ import { exportCsv, exportPdf } from "@/lib/exportReports";
 import { downloadNutritionCsv, downloadNutritionPdf } from "@/lib/exportNutrition";
 import { downloadDoctorPdf } from "@/lib/doctorReport";
 import { NutritionInsightsCard } from "@/components/reports/NutritionInsightsCard";
+import { ReviewReportsCard } from "@/components/reports/ReviewReportsCard";
 import { Utensils, Stethoscope } from "lucide-react";
 import {
   ChartContainer,
@@ -198,6 +199,8 @@ const Reports = () => {
           )}
         </div>
       )}
+
+      {user && <ReviewReportsCard />}
 
       {user && <NutritionInsightsCard />}
 
