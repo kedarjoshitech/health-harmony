@@ -22,6 +22,9 @@ const TABLES = [
   "push_subscriptions",
   "food_items",
   "food_logs",
+  "glucose_readings",
+  "glucose_settings",
+  "pain_logs",
 ] as const;
 
 export interface BackupResult {

@@ -1,7 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
-import { format, subDays } from "date-fns";
+import { differenceInCalendarDays, format, subDays } from "date-fns";
 
-interface Options { userId: string; days: number; }
+interface Options {
+  userId: string;
+  /** Rolling window ending today (used when from/to are not given). */
+  days?: number;
+  from?: Date;
+  to?: Date;
+  title?: string;
+}
 
 const METRIC_LABELS: Record<string, { label: string; unit: string; normal: string }> = {
   weight: { label: "Weight", unit: "kg", normal: "varies" },
@@ -33,9 +40,12 @@ const METRIC_LABELS: Record<string, { label: string; unit: string; normal: strin
 function avg(arr: number[]) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
 function r(n: number, d = 1) { return Math.round(n * 10 ** d) / 10 ** d; }
 
-export async function downloadDoctorPdf({ userId, days }: Options) {
-  const start = format(subDays(new Date(), days - 1), "yyyy-MM-dd");
-  const end = format(new Date(), "yyyy-MM-dd");
+export async function downloadDoctorPdf({ userId, days: rollingDays = 30, from, to, title = "Clinical Health Report" }: Options) {
+  const toDate = to ?? new Date();
+  const fromDate = from ?? subDays(toDate, rollingDays - 1);
+  const days = Math.max(1, differenceInCalendarDays(toDate, fromDate) + 1);
+  const start = format(fromDate, "yyyy-MM-dd");
+  const end = format(toDate, "yyyy-MM-dd");
   const startTs = `${start}T00:00:00`;
   const endTs = `${end}T23:59:59`;
 
@@ -52,6 +62,28 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
     supabase.from("habit_logs").select("habit_id,logged_date,count").eq("user_id", userId).gte("logged_date", start).lte("logged_date", end),
     supabase.from("pain_logs").select("occurred_at,body_part,side,pain_level,pain_type,medication,action_taken,relief_level").eq("user_id", userId).gte("occurred_at", startTs).lte("occurred_at", endTs).order("occurred_at", { ascending: false }),
   ]);
+
+  const [glucoseRes, glucoseSettingsRes] = await Promise.all([
+    supabase.from("glucose_readings").select("value_mgdl").eq("user_id", userId).gte("recorded_at", startTs).lte("recorded_at", endTs).limit(50000),
+    supabase.from("glucose_settings").select("target_low,target_high,low_threshold,high_threshold").eq("user_id", userId).maybeSingle(),
+  ]);
+  const glucoseVals = ((glucoseRes.data || []) as any[]).map((g) => Number(g.value_mgdl)).filter((v) => Number.isFinite(v));
+  const gs: any = glucoseSettingsRes.data || {};
+  const tLow = Number(gs.target_low ?? 70);
+  const tHigh = Number(gs.target_high ?? 180);
+  const gAvg = glucoseVals.length ? avg(glucoseVals) : 0;
+  const pct = (n: number) => (glucoseVals.length ? Math.round((n / glucoseVals.length) * 100) : 0);
+  const glucoseSection = glucoseVals.length ? `<h2>Continuous Glucose (CGM)</h2>
+  <div class="summary">
+    <div class="stat"><div class="val">${Math.round(gAvg)}</div><div class="lbl">Avg mg/dL</div></div>
+    <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v >= tLow && v <= tHigh).length)}%</div><div class="lbl">Time in range (${tLow}–${tHigh})</div></div>
+    <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v < tLow).length)}%</div><div class="lbl">Below range</div></div>
+    <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v > tHigh).length)}%</div><div class="lbl">Above range</div></div>
+    <div class="stat"><div class="val">${glucoseVals.reduce((a, b) => Math.min(a, b), Infinity)}–${glucoseVals.reduce((a, b) => Math.max(a, b), -Infinity)}</div><div class="lbl">Min–Max mg/dL</div></div>
+    <div class="stat"><div class="val">${r(3.31 + 0.02392 * gAvg)}%</div><div class="lbl">Est. GMI</div></div>
+    <div class="stat"><div class="val">${glucoseVals.length}</div><div class="lbl">Readings</div></div>
+  </div>
+  <p class="muted">Day-wise CGM graphs are available in the app's Glucose → Day-wise tab.</p>` : "";
 
   const profile: any = profileRes.data || {};
   const metrics = (metricsRes.data || []) as any[];
@@ -153,7 +185,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   const conditions = (profile.health_conditions || []).join(", ") || "None recorded";
   const goals = (profile.dietary_goals || []).join(", ") || "—";
 
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clinical Health Report — ${profile.display_name || ""}</title>
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title} — ${profile.display_name || ""}</title>
   <style>
     body{font-family:'Helvetica Neue',Arial,sans-serif;padding:32px;color:#1a1a1a;max-width:960px;margin:auto;line-height:1.45}
     h1{font-size:24px;margin:0 0 4px;color:#0f766e}
@@ -178,7 +210,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
 
   <div class="header">
     <div>
-      <h1>Clinical Health Report</h1>
+      <h1>${title}</h1>
       <div style="font-size:13px;color:#555">For physician review · Self-reported data</div>
     </div>
     <div class="meta">
@@ -203,6 +235,8 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
     ${metricSummaryRows}
   </table>` : "<p>No metrics recorded in this window.</p>"}
 
+  ${glucoseSection}
+
   <h2>Medication & Supplement Adherence</h2>
   ${adherenceRows ? `<table>
     <tr><th>Supplement</th><th>Dosage</th><th>Doses Taken</th><th>Missed</th><th>Adherence</th></tr>
@@ -226,7 +260,7 @@ export async function downloadDoctorPdf({ userId, days }: Options) {
   <div class="summary">
     <div class="stat"><div class="val">${sessions.length}</div><div class="lbl">Workouts completed</div></div>
     <div class="stat"><div class="val">${totalMinutes}</div><div class="lbl">Total minutes</div></div>
-    <div class="stat"><div class="val">${Math.round(totalMinutes / 7)}</div><div class="lbl">Avg min/week</div></div>
+    <div class="stat"><div class="val">${Math.round(totalMinutes / Math.max(1, days / 7))}</div><div class="lbl">Avg min/week</div></div>
   </div>
   ${prRows ? `<h3>Strength Personal Records</h3>
     <table><tr><th>Exercise</th><th>Group</th><th>Est. 1RM</th><th>Set</th><th>Date</th></tr>${prRows}</table>` : ""}

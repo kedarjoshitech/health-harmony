@@ -12,6 +12,7 @@ import {
   getLastAutoBackupMonth,
 } from "@/lib/autoBackup";
 import { toast } from "sonner";
+import { GitHubBackupSection } from "./GitHubBackupSection";
 
 export const BackupCard = () => {
   const { user } = useAuth();
@@ -68,9 +69,9 @@ export const BackupCard = () => {
         <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground space-y-1">
           <p>✓ Profile, habits & logs</p>
           <p>✓ Supplements & schedules</p>
-          <p>✓ Health metrics & water logs</p>
+          <p>✓ Health metrics, glucose (CGM) & water logs</p>
           <p>✓ Goals, gym workouts & PRs</p>
-          <p>✓ Document metadata</p>
+          <p>✓ Food, pain logs & document details</p>
         </div>
 
         <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
@@ -85,6 +86,8 @@ export const BackupCard = () => {
           </div>
           <Switch id="auto-backup" checked={autoOn} onCheckedChange={toggleAuto} />
         </div>
+
+        <GitHubBackupSection />
 
         <Button onClick={() => handleBackup(true)} disabled={busy} className="w-full">
           {busy ? (

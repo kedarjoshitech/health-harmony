@@ -21,6 +21,8 @@ const TABLES = [
   "push_subscriptions",
   "food_items",
   "food_logs",
+  "glucose_readings",
+  "pain_logs",
 ] as const;
 
 export interface RestoreResult {
