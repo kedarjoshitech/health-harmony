@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      backup_runs: {
+        Row: {
+          commit_sha: string | null
+          counts: Json
+          created_at: string
+          db_size_bytes: number | null
+          destination: string
+          error: string | null
+          file_path: string | null
+          id: string
+          purged_records: number
+          repo: string | null
+          run_month: string
+          status: string
+          total_records: number
+          user_id: string
+        }
+        Insert: {
+          commit_sha?: string | null
+          counts?: Json
+          created_at?: string
+          db_size_bytes?: number | null
+          destination?: string
+          error?: string | null
+          file_path?: string | null
+          id?: string
+          purged_records?: number
+          repo?: string | null
+          run_month: string
+          status?: string
+          total_records?: number
+          user_id: string
+        }
+        Update: {
+          commit_sha?: string | null
+          counts?: Json
+          created_at?: string
+          db_size_bytes?: number | null
+          destination?: string
+          error?: string | null
+          file_path?: string | null
+          id?: string
+          purged_records?: number
+          repo?: string | null
+          run_month?: string
+          status?: string
+          total_records?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           category: string
@@ -1048,7 +1099,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_database_size_bytes: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never
