@@ -79,7 +79,7 @@ export async function downloadDoctorPdf({ userId, days: rollingDays = 30, from, 
     <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v >= tLow && v <= tHigh).length)}%</div><div class="lbl">Time in range (${tLow}–${tHigh})</div></div>
     <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v < tLow).length)}%</div><div class="lbl">Below range</div></div>
     <div class="stat"><div class="val">${pct(glucoseVals.filter((v) => v > tHigh).length)}%</div><div class="lbl">Above range</div></div>
-    <div class="stat"><div class="val">${Math.min(...glucoseVals)}–${Math.max(...glucoseVals)}</div><div class="lbl">Min–Max mg/dL</div></div>
+    <div class="stat"><div class="val">${glucoseVals.reduce((a, b) => Math.min(a, b), Infinity)}–${glucoseVals.reduce((a, b) => Math.max(a, b), -Infinity)}</div><div class="lbl">Min–Max mg/dL</div></div>
     <div class="stat"><div class="val">${r(3.31 + 0.02392 * gAvg)}%</div><div class="lbl">Est. GMI</div></div>
     <div class="stat"><div class="val">${glucoseVals.length}</div><div class="lbl">Readings</div></div>
   </div>
