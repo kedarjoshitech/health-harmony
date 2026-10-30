@@ -114,7 +114,7 @@ export const AppPreferencesCard = ({
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <Label className="flex items-center gap-2"><Bell className="w-4 h-4" /> Push Notifications</Label>
-            <p className="text-xs text-muted-foreground">Get reminders for habits & supplements</p>
+            <p className="text-xs text-muted-foreground">Weekly & monthly report notifications only</p>
           </div>
           <Switch checked={pushEnabled} onCheckedChange={setPushEnabled} />
         </div>
@@ -139,15 +139,6 @@ export const AppPreferencesCard = ({
         </div>
 
 
-        {showDiabetesMedication && (
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label className="flex items-center gap-2"><Bell className="w-4 h-4 text-destructive" /> K-Glim Escalation</Label>
-              <p className="text-xs text-muted-foreground">Critical medication reminders at 9:30, 9:45, 10:00 PM</p>
-            </div>
-            <Switch checked={escalationEnabled} onCheckedChange={setEscalationEnabled} />
-          </div>
-        )}
 
         {/* Timezone */}
         <div className="space-y-2">
