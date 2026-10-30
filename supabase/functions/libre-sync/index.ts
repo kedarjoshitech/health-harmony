@@ -113,10 +113,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const email = Deno.env.get("LIBRE_LINKUP_EMAIL");
-    const password = Deno.env.get("LIBRE_LINKUP_PASSWORD");
-    if (!email || !password) throw new Error("LibreLinkUp credentials are not configured");
-
+    // Check the on/off switch first so a disabled sync never logs in to LibreLinkUp.
     let query = admin.from("glucose_settings").select("*").eq("libre_enabled", true);
     if (manualUserId) query = query.eq("user_id", manualUserId);
     const { data: settingsRows, error: sErr } = await query;
@@ -127,6 +124,10 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const email = Deno.env.get("LIBRE_LINKUP_EMAIL");
+    const password = Deno.env.get("LIBRE_LINKUP_PASSWORD");
+    if (!email || !password) throw new Error("LibreLinkUp credentials are not configured");
 
     const { region, token, accountId } = await login(email, password);
     const connections = await llu(region, "/llu/connections", token, accountId);
