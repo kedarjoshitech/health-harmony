@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Settings2 } from "lucide-react";
 
 interface WaterSettingsData {
@@ -51,46 +50,6 @@ export function WaterSettingsDialog({ settings, onSave }: WaterSettingsDialogPro
               step={100}
             />
           </div>
-          <div className="flex items-center justify-between">
-            <Label>Reminders</Label>
-            <Switch
-              checked={form.reminders_enabled}
-              onCheckedChange={(v) => setForm({ ...form, reminders_enabled: v })}
-            />
-          </div>
-          {form.reminders_enabled && (
-            <>
-              <div>
-                <Label>Reminder every (minutes)</Label>
-                <Input
-                  type="number"
-                  value={form.reminder_interval_minutes}
-                  onChange={(e) => setForm({ ...form, reminder_interval_minutes: Number(e.target.value) })}
-                  min={15}
-                  max={180}
-                  step={15}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label>Start Time</Label>
-                  <Input
-                    type="time"
-                    value={form.reminder_start_time}
-                    onChange={(e) => setForm({ ...form, reminder_start_time: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>End Time</Label>
-                  <Input
-                    type="time"
-                    value={form.reminder_end_time}
-                    onChange={(e) => setForm({ ...form, reminder_end_time: e.target.value })}
-                  />
-                </div>
-              </div>
-            </>
-          )}
           <Button onClick={handleSave} className="w-full">Save Settings</Button>
         </div>
       </DialogContent>

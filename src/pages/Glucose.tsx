@@ -514,14 +514,14 @@ const Glucose = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">Automatic LibreLinkUp sync</p>
-                  <p className="text-sm text-muted-foreground">Pulls new readings every 5 minutes</p>
+                  <p className="text-sm text-muted-foreground">Pulls new readings 3 times a day (6 AM, 2 PM, 10 PM)</p>
                 </div>
                 <Switch checked={settings.libre_enabled} onCheckedChange={(v) => saveSettings({ libre_enabled: v })} />
               </div>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium">Low / high glucose alerts</p>
-                  <p className="text-sm text-muted-foreground">Push notification, max once every 20 min</p>
+                  <p className="text-sm text-muted-foreground">Checked only when a sync runs (3 times a day)</p>
                 </div>
                 <Switch checked={settings.alerts_enabled} onCheckedChange={(v) => saveSettings({ alerts_enabled: v })} />
               </div>
