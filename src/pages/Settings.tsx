@@ -10,6 +10,7 @@ import { BadgeSelector } from "@/components/settings/BadgeSelector";
 import { AppPreferencesCard } from "@/components/settings/AppPreferencesCard";
 import { BackupCard } from "@/components/settings/BackupCard";
 import { RestoreCard } from "@/components/settings/RestoreCard";
+import { GlucoseSyncCard } from "@/components/settings/GlucoseSyncCard";
 
 const HEALTH_CONDITIONS = [
   "Diabetes", "Hypertension", "Heart Disease", "Asthma", "Thyroid",
@@ -155,6 +156,8 @@ const SettingsPage = () => {
         timezone={timezone} setTimezone={setTimezone}
         showDiabetesMedication={healthConditions.includes("Diabetes")}
       />
+
+      {healthConditions.includes("Diabetes") && <GlucoseSyncCard />}
 
       <BackupCard />
       <RestoreCard />
