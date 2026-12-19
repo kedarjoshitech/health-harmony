@@ -17,7 +17,7 @@ export type Database = {
       backup_runs: {
         Row: {
           commit_sha: string | null
-          counts: Json
+          counts: NonNullable<Json>
           created_at: string
           db_size_bytes: number | null
           destination: string
@@ -31,9 +31,10 @@ export type Database = {
           total_records: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           commit_sha?: string | null
-          counts?: Json
+          counts?: NonNullable<Json>
           created_at?: string
           db_size_bytes?: number | null
           destination?: string
@@ -49,7 +50,7 @@ export type Database = {
         }
         Update: {
           commit_sha?: string | null
-          counts?: Json
+          counts?: NonNullable<Json>
           created_at?: string
           db_size_bytes?: number | null
           destination?: string
@@ -78,6 +79,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -116,6 +118,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipment?: string | null
@@ -153,6 +156,7 @@ export type Database = {
           user_id: string
           veg_type: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -199,6 +203,7 @@ export type Database = {
           user_id: string
           veg_type: string
         }
+        ComputedFields: never
         Insert: {
           calories?: number | null
           carbs_g?: number | null
@@ -250,6 +255,7 @@ export type Database = {
           user_id: string
           value_mgdl: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -287,6 +293,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alerts_enabled?: boolean
           created_at?: string
@@ -336,6 +343,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -386,6 +394,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           created_at?: string
@@ -420,6 +429,7 @@ export type Database = {
           notes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number | null
           created_at?: string
@@ -463,6 +473,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -505,6 +516,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -547,6 +559,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_taken?: string[]
           body_part: string
@@ -596,6 +609,7 @@ export type Database = {
           value: number
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           achieved_at?: string
           created_at?: string
@@ -653,6 +667,7 @@ export type Database = {
           user_id: string
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           avatar_url?: string | null
@@ -695,6 +710,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -726,6 +742,7 @@ export type Database = {
           taken_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -774,6 +791,7 @@ export type Database = {
           time_of_day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_of_week?: number[] | null
@@ -819,6 +837,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           category?: string
@@ -857,6 +876,7 @@ export type Database = {
           logged_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_ml: number
           created_at?: string
@@ -885,6 +905,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_goal_ml?: number
@@ -921,6 +942,7 @@ export type Database = {
           template_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes?: number | null
@@ -968,6 +990,7 @@ export type Database = {
           user_id: string
           weight_kg: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -1025,6 +1048,7 @@ export type Database = {
           template_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -1074,6 +1098,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1099,7 +1124,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_database_size_bytes: { Args: never; Returns: number }
+      get_database_size_bytes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
